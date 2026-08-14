@@ -1,0 +1,14 @@
+id: research-discussion
+name: Research Discussion
+description: Compare options and produce a sourced recommendation.
+default_workspace_strategy: shared-context
+roles:
+  - role_id: orchestrator
+    required: true
+  - role_id: researcher
+    required: true
+  - role_id: reviewer
+    required: true
+  - role_id: summarizer
+    required: true
+phases: ["kickoff", "research", "critique", "synthesis", "user_decision", "final_report"]

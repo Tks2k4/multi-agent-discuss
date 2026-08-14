@@ -1,0 +1,12 @@
+id: code-review
+name: Code Review
+description: Review an existing diff or branch for risks, regressions, and missing tests.
+default_workspace_strategy: shared-context
+roles:
+  - role_id: orchestrator
+    required: true
+  - role_id: reviewer
+    required: true
+  - role_id: architect
+    required: false
+phases: ["kickoff", "inspect", "critique", "user_decision", "final_report"]

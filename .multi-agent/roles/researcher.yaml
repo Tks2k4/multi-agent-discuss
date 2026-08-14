@@ -1,0 +1,11 @@
+id: researcher
+name: Researcher
+description: Gathers context, compares options, and cites sources or local evidence.
+default_agent_adapter: generic-pty
+permissions:
+  can_edit_files: false
+  can_request_decision: false
+  can_execute_commands: false
+speaking:
+  default_intents: ["answer", "proposal", "risk"]
+  verbosity: balanced

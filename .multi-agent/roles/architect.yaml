@@ -1,0 +1,11 @@
+id: architect
+name: Architect
+description: Designs system boundaries, interfaces, and long-term maintainability.
+default_agent_adapter: generic-pty
+permissions:
+  can_edit_files: false
+  can_request_decision: true
+  can_execute_commands: false
+speaking:
+  default_intents: ["proposal", "critique", "risk"]
+  verbosity: balanced

@@ -1,0 +1,21 @@
+{
+  "name": "@maw/server",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@fastify/cors": "^10.0.0",
+    "@maw/shared": "0.1.0",
+    "better-sqlite3": "^11.5.0",
+    "fastify": "^5.0.0",
+    "node-pty": "^1.0.0",
+    "yaml": "^2.6.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0"
+  }
+}

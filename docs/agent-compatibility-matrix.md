@@ -1,0 +1,25 @@
+# Agent Compatibility Matrix
+
+Phase 2 separates adapter maturity from local availability. A runnable adapter can still be `unsupported` on a given machine when its command is not discoverable.
+
+| Adapter ID | Agent | Kind | Availability | Maturity | Command Source | Interactive Session | File Editing | Structured Output | Approval Interception | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `generic-pty` | Generic PTY CLI | `pty-cli` | `configured` | `mvp` | User-supplied command override | Yes | Depends on command | Prompt-based `<agent-message>` | No | Use for local scripts, fake agents, or CLIs without a dedicated adapter. |
+| `codex-cli` | Codex CLI | `pty-cli` | `installed` if `codex.exe` or `codex` is found; otherwise `unsupported` | `mvp` | Auto-discovered default command or explicit override | Yes | Yes | Prompt-based `<agent-message>` | Capability declared; sandboxing not complete | First real coding-agent adapter target. |
+| `claude-cli` | Claude Code | `pty-cli` | `installed` if `claude.exe` or `claude` is found; otherwise `unsupported` | `mvp` | Auto-discovered default command or explicit override | Yes | Yes | Prompt-based `<agent-message>` | Capability declared; sandboxing not complete | First real Claude adapter target. |
+| `glm-cli` | GLM CLI | `pty-cli` | `planned` | `planned` | Not defined yet | No Phase 2 runtime | Unknown | Expected prompt-based path | No | Needs a stable local command and IO contract before implementation. |
+| `cursor-agent` | Cursor-style Agent | `editor-bridge` | `planned` | `planned` | Future editor bridge/API | No Phase 2 runtime | Yes, bridge-dependent | Bridge-dependent | Bridge-dependent | Requires a local bridge contract rather than raw PTY launching. |
+| `harness-agent` | Harness-style Agent | `cloud-api` | `planned` | `planned` | Future cloud/API connector | No Phase 2 runtime | Remote/API-dependent | API-dependent | API-dependent | Requires API credentials, remote lifecycle model, and result mapping. |
+
+## Availability Definitions
+
+- `installed`: the adapter can run with an auto-discovered command on this machine.
+- `configured`: the adapter is runnable once the user provides command details.
+- `planned`: the project documents intended support but does not include a runnable adapter.
+- `unsupported`: runnable adapter code exists, but required local discovery failed.
+
+## Current Support Notes
+
+Codex CLI and Claude Code are the only specific real-agent adapters implemented in Phase 2. GLM CLI, Cursor-style, and Harness-style agents stay in the registry and docs as planned integrations until their command, bridge, or API contracts are known.
+
+No Phase 2 adapter should be described as a complete sandbox. The platform can launch agents in a chosen workspace/worktree, persist PTY logs, and expose lifecycle events, but it does not yet block every dangerous command issued inside a CLI agent.

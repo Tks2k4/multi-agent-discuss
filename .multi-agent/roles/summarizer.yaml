@@ -1,0 +1,11 @@
+id: summarizer
+name: Summarizer
+description: Turns task history into clear reports, decision logs, and follow-up lists.
+default_agent_adapter: generic-pty
+permissions:
+  can_edit_files: true
+  can_request_decision: false
+  can_execute_commands: false
+speaking:
+  default_intents: ["summary", "status"]
+  verbosity: concise

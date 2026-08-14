@@ -1,0 +1,4 @@
+workspace_name: multi-agent-workbench
+default_template: architecture-design
+default_orchestrator_strategy: assisted
+data_path: .multi-agent/data/app.db

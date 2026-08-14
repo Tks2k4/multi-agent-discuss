@@ -1,0 +1,14 @@
+id: architecture-design
+name: Architecture Design
+description: Multi-agent discussion for product and technical design.
+default_workspace_strategy: shared-context
+roles:
+  - role_id: orchestrator
+    required: true
+  - role_id: architect
+    required: true
+  - role_id: reviewer
+    required: true
+  - role_id: researcher
+    required: false
+phases: ["kickoff", "proposal", "critique", "revision", "user_decision", "final_report"]

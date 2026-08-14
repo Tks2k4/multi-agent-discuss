@@ -1,0 +1,14 @@
+id: code-implementation
+name: Code Implementation
+description: Implement a scoped code change with isolated agent worktrees and review.
+default_workspace_strategy: hybrid
+roles:
+  - role_id: orchestrator
+    required: true
+  - role_id: implementer
+    required: true
+  - role_id: reviewer
+    required: true
+  - role_id: summarizer
+    required: true
+phases: ["kickoff", "plan", "execute", "review", "user_decision", "final_report"]

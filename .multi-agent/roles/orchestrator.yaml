@@ -1,0 +1,11 @@
+id: orchestrator
+name: Orchestrator
+description: Hosts the task, assigns turns, summarizes progress, and requests user decisions.
+default_agent_adapter: generic-pty
+permissions:
+  can_edit_files: false
+  can_request_decision: true
+  can_execute_commands: false
+speaking:
+  default_intents: ["summary", "question", "decision_request"]
+  verbosity: concise

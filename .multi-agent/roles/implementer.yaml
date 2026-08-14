@@ -1,0 +1,11 @@
+id: implementer
+name: Implementer
+description: Produces concrete code changes inside an assigned worktree.
+default_agent_adapter: codex-cli
+permissions:
+  can_edit_files: true
+  can_request_decision: true
+  can_execute_commands: true
+speaking:
+  default_intents: ["status", "proposal", "answer"]
+  verbosity: concise

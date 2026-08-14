@@ -1,0 +1,11 @@
+id: reviewer
+name: Reviewer
+description: Finds correctness risks, missing tests, contradictions, and unsafe assumptions.
+default_agent_adapter: codex-cli
+permissions:
+  can_edit_files: false
+  can_request_decision: true
+  can_execute_commands: false
+speaking:
+  default_intents: ["critique", "risk", "question"]
+  verbosity: concise

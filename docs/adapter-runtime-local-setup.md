@@ -1,0 +1,92 @@
+# Adapter Runtime Local Setup
+
+This guide covers the Phase 2 local adapter runtime: listing adapters, starting PTY-backed sessions, sending follow-up input, stopping sessions, and understanding what the UI shows.
+
+## Start The App
+
+```bash
+npm install
+npm run dev
+npm run dev:web
+```
+
+The backend listens on `http://127.0.0.1:3020`. The web UI listens on `http://127.0.0.1:5173` and proxies `/api` and `/events` to the backend.
+
+## Discover Adapters
+
+```bash
+curl http://127.0.0.1:3020/api/agents/adapters
+```
+
+The response contains each adapter's `id`, `displayName`, `kind`, `maturity`, `availability`, `capabilities`, and optional `defaultCommand`.
+
+Codex CLI discovery checks for `codex.exe` and `codex`. Claude Code discovery checks for `claude.exe` and `claude`. Put the desired executable on `PATH` before starting the backend if you want it to appear as `installed`.
+
+The Generic PTY adapter is always `configured`, but it has no default command. Provide a command override when starting a session.
+
+## Start A Session
+
+From the web UI, open a task room, choose an adapter preset, choose a role, optionally enter a command, and press `Start`.
+
+The equivalent API shape is:
+
+```http
+POST /api/task-rooms/:id/agents/start
+Content-Type: application/json
+
+{
+  "adapterId": "generic-pty",
+  "roleId": "reviewer",
+  "command": "node",
+  "args": ["scripts/fake-agent.js"],
+  "cwd": "E:/muti-agent"
+}
+```
+
+For `codex-cli` or `claude-cli`, `command` can be omitted when `defaultCommand` is present. For `generic-pty`, `command` is required.
+
+The response includes `status`, `session`, and emitted lifecycle `events`.
+
+## List And Inspect Sessions
+
+```http
+GET /api/task-rooms/:id/sessions
+GET /api/task-rooms/:id/sessions/:sessionId
+```
+
+A session record includes `id`, `taskRoomId`, `agentId`, `adapterId`, `command`, `args`, `cwd`, `status`, `startedAt`, `updatedAt`, and optional exit details.
+
+## Send Follow-Up Input
+
+```http
+POST /api/task-rooms/:id/sessions/:sessionId/input
+Content-Type: application/json
+
+{
+  "content": "Continue with the review."
+}
+```
+
+The session manager formats the input through the adapter, writes it to the PTY, records a `message.user` event, and returns the current session state.
+
+## Stop A Session
+
+```http
+POST /api/task-rooms/:id/sessions/:sessionId/stop
+```
+
+The server kills the PTY process, updates runtime state, and emits `agent.stopped`. If the process exits on its own, exit handling also updates the session status.
+
+## Public Message Format
+
+PTY output is always stored as debug `pty.output`. To publish a message into the room timeline, the CLI agent should emit:
+
+```xml
+<agent-message intent="result">Finished the review.</agent-message>
+```
+
+The parser promotes that block to a public `message.agent` event. Ordinary terminal text remains in terminal/debug output.
+
+## Safety Expectations
+
+For code tasks, choose a worktree path or isolated project directory before launching real coding agents. Phase 2 does not implement full command interception, network sandboxing, or filesystem policy enforcement. Treat visible PTY logs and persisted lifecycle events as auditability, not as prevention.

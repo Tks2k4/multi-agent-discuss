@@ -1,0 +1,20 @@
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+# Local Beads tracker data (kept out of the public repo)
+.beads/
+# Local worktrees and recovery leftovers
+.worktrees/
+.beads.broken-*/
+.beads.embedded-broken-*/
+.beads.embeddeddolt-broken-*/
+# Node / build outputs
+node_modules/
+dist/
+*.tsbuildinfo
+apps/web/vite.config.js
+apps/web/vite.config.d.ts
+.multi-agent/data/
+.multi-agent/logs/
