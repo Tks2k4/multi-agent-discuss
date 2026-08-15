@@ -8,6 +8,7 @@
 [![React](https://img.shields.io/badge/React-18-61DAFB)](https://react.dev/)
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933)](https://nodejs.org/)
 [![Tests](https://img.shields.io/badge/tests-Vitest-6E9F18)](https://vitest.dev/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 > Run one agent, you get a chatbot. Put several agents with real roles in the same room — and gate their actions behind your decisions — you get a team.
 > **Multi-Agent Workbench is the room.**
@@ -246,6 +247,8 @@ Decision Panel · Approval Panel · Terminal Drawer · Artifact Panel · Diff Re
 
 ## License
 
-No license file yet — until one is chosen, all rights are reserved. The project is designed to be
-open-source-friendly: local-first, readable configs, and a documented adapter interface.
-Contributions of any size are welcome once licensing is decided.
+Released under the [MIT License](LICENSE) — an OSI-approved permissive license.
+You are free to use, modify, and distribute this project for any purpose, including commercial,
+as long as the copyright notice is preserved.
+
+Copyright (c) 2026 sjc88661
