@@ -3,6 +3,7 @@ import type { BaseEvent } from "@maw/shared/events"
 import { createId } from "@maw/shared/ids"
 import type { FastifyInstance } from "fastify"
 import type { SseBroker } from "../realtime/sse-broker.js"
+import type { SessionManager } from "../sessions/session-manager.js"
 import type { TaskRoomService } from "../task-rooms/task-room-service.js"
 import type { WorktreeManager } from "../workspace/worktree-manager.js"
 import type { ApprovalService } from "./approval-service.js"
@@ -14,13 +15,14 @@ export async function registerApprovalRoutes(
   approvals: ApprovalService,
   taskRooms: TaskRoomService,
   sse: SseBroker,
-  worktrees: WorktreeManager
+  worktrees: WorktreeManager,
+  sessions: SessionManager
 ): Promise<void> {
   app.post<{ Params: { id: string }; Body: { status: ResolveApprovalStatus } }>(
     "/api/approvals/:id/resolve",
     async (request, reply) => {
       if (!isResolveStatus(request.body.status)) return reply.code(400).send({ error: "Invalid approval status" })
-      const result = resolveApproval(approvals, taskRooms, sse, worktrees, request.params.id, request.body.status)
+      const result = resolveApproval(approvals, taskRooms, sse, worktrees, sessions, request.params.id, request.body.status)
       if (!result) return reply.code(404).send({ error: "Approval not found" })
       return { ok: true }
     }
@@ -36,6 +38,7 @@ export async function registerApprovalRoutes(
       taskRooms,
       sse,
       worktrees,
+      sessions,
       request.params.approvalId,
       request.body.status,
       request.params.id
@@ -50,6 +53,7 @@ function resolveApproval(
   taskRooms: TaskRoomService,
   sse: SseBroker,
   worktrees: WorktreeManager,
+  sessions: SessionManager,
   approvalId: string,
   status: ResolveApprovalStatus,
   expectedTaskRoomId?: string
@@ -119,6 +123,13 @@ function resolveApproval(
         taskRooms.appendEvent(errorEvent)
         sse.publish(errorEvent)
       }
+    }
+  }
+
+  if (approval.status !== "pending" && approval.requestedAction.action === "cli.approval") {
+    const sessionId = stringValue(approval.requestedAction, "sessionId")
+    if (sessionId) {
+      sessions.sendApprovalDecision(sessionId, approval.id, approval.status === "approved" ? "approve" : "reject")
     }
   }
 

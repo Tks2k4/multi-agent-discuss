@@ -173,6 +173,40 @@ export async function registerTaskRoomRoutes(
         onEvent: (event: BaseEvent) => {
           taskRooms.appendEvent(event)
           sse.publish(event)
+        },
+        requestApproval: input => {
+          const requestEventId = createId("event")
+          const approval = approvals.request({
+            taskRoomId: input.taskRoomId,
+            requestEventId,
+            riskLevel: input.riskLevel,
+            title: input.title,
+            requestedAction: {
+              action: "cli.approval",
+              agentId: input.agentId,
+              sessionId: input.sessionId,
+              approveInput: input.approveInput,
+              rejectInput: input.rejectInput
+            }
+          })
+          const event: BaseEvent = {
+            id: requestEventId,
+            taskRoomId: input.taskRoomId,
+            type: "approval.requested",
+            actorType: "system",
+            actorId: "approval-interceptor",
+            timestamp: new Date().toISOString(),
+            visibility: "public",
+            payload: {
+              approvalId: approval.id,
+              riskLevel: approval.riskLevel,
+              title: approval.title,
+              requestedAction: approval.requestedAction
+            }
+          }
+          taskRooms.appendEvent(event)
+          sse.publish(event)
+          return approval.id
         }
       })
       const sessionId = events.find(event => event.type === "agent.started")?.payload.sessionId

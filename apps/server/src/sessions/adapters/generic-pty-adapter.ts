@@ -1,7 +1,9 @@
+import type { ApprovalPromptDetect } from "@maw/shared/approvals"
 import { createId } from "@maw/shared/ids"
 import type { AgentAdapter, AgentInput, ParsedAgentOutput } from "./agent-adapter.js"
 
 const messagePattern = /<agent-message\s+intent="([^"]+)">([\s\S]*?)<\/agent-message>/g
+const approvalPromptPattern = /(allow|permit|approve|continue|proceed|confirm)[^?\n]*\?|\[y\/N\]|\[Y\/n\]/i
 
 export class GenericPtyAdapter implements AgentAdapter {
   id = "generic-pty"
@@ -30,6 +32,16 @@ export class GenericPtyAdapter implements AgentAdapter {
 
   formatUserInput(input: AgentInput): string {
     return `${input.content}\r`
+  }
+
+  detectApprovalPrompt(context: { chunk: string }): ApprovalPromptDetect | undefined {
+    if (!approvalPromptPattern.test(context.chunk)) return undefined
+    return {
+      title: "CLI approval prompt detected",
+      riskLevel: "high",
+      approveInput: "y\r",
+      rejectInput: "n\r"
+    }
   }
 
   parseOutput(context: { taskRoomId: string; agentId: string; chunk: string; timestamp: string }): ParsedAgentOutput {

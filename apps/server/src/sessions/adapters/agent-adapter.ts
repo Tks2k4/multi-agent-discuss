@@ -1,4 +1,5 @@
 import type { AgentAdapterDescriptor } from "@maw/shared/agents"
+import type { ApprovalPromptDetect } from "@maw/shared/approvals"
 import type { BaseEvent } from "@maw/shared/events"
 
 export type AgentInput = {
@@ -18,4 +19,5 @@ export type AgentAdapter = AgentAdapterDescriptor & {
     chunk: string
     timestamp: string
   }): ParsedAgentOutput
+  detectApprovalPrompt?(context: { chunk: string }): ApprovalPromptDetect | undefined
 }

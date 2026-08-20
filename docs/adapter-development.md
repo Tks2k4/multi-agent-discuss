@@ -76,6 +76,22 @@ Configuration comes from environment variables:
 
 The bridge keeps a conversation history for the lifetime of the session, so follow-up input continues the same remote conversation.
 
+## Editor Bridge Adapter
+
+`cursor-agent` is an experimental editor-bridge adapter. Like `harness-agent`, it launches a local Node bridge (`editor-bridge.mjs`) and forwards prompts to an OpenAI-compatible HTTP endpoint. It is intended for Cursor-style editor agents and is configured with:
+
+- `EDITOR_BRIDGE_URL` — required base URL (the bridge appends `/chat/completions` if not already present).
+- `EDITOR_BRIDGE_API_KEY` — optional bearer token.
+- `EDITOR_BRIDGE_MODEL` — optional model name.
+
+The bridge uses `__EDITOR_BRIDGE_END__` framing so multi-line prompts are sent as one message.
+
+## Approval Prompt Interception
+
+`GenericPtyAdapter` (and adapters that extend it) can detect common CLI approval prompts such as `Allow?` or `[y/N]`. When detected, the session manager calls the registered approval-request callback, which creates an `approval.requested` event and a pending approval. When the user approves/rejects in the UI, the approval route calls `SessionManager.sendApprovalDecision`, which writes `y\r` or `n\r` back to the PTY.
+
+This is experimental and pattern-based; it is not a complete command sandbox.
+
 ## Structured Output Contract
 
 The shared prompt asks CLI agents to speak to the group chat with:

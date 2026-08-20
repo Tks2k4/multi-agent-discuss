@@ -39,10 +39,10 @@ Local-first by design: no accounts, no cloud, no telemetry. It runs on your mach
 | --- | --- | --- |
 | 🗣️ Task Rooms | ✅ shipped | Browser-based rooms with goal, members, timeline, decisions, approvals, artifacts |
 | 🤖 Persistent PTY agents | ✅ shipped | Long-lived agent sessions that survive UI refreshes, with status tracking and raw terminal logs |
-| 🧩 Agent-agnostic adapters | ✅ shipped | `generic-pty`, `cli-once`, `codex-cli`, `claude-cli`, experimental `glm-cli`, and experimental `harness-agent` cloud bridge; registry extensible via a documented interface |
+| 🧩 Agent-agnostic adapters | ✅ shipped | `generic-pty`, `cli-once`, `codex-cli`, `claude-cli`, experimental `glm-cli`, `harness-agent` cloud bridge, and `cursor-agent` editor bridge; registry extensible via a documented interface |
 | 👥 Role cards & task templates | ✅ shipped | Human-readable YAML files — 6 roles, 5 templates, editable and versionable |
 | ⚙️ Orchestrator with decision gates | ✅ shipped | Rule-driven engine raises **blocking** decision requests before execution; pluggable strategy layer |
-| 🛡️ Risk-based approvals | ✅ shipped | Low/medium/high risk classification with approve / reject / modify resolution and full history |
+| 🛡️ Risk-based approvals | ✅ shipped | Low/medium/high risk classification with approve / reject / modify resolution and full history; experimental CLI approval-prompt interception |
 | 🌳 Worktree isolation & diff review | ✅ shipped | One git worktree per executing agent, diff-stat scanning, patch artifacts, approval-gated merge and discard flow |
 | 📦 Durable artifacts | ✅ shipped | Markdown task reports, decision logs, patches — written as readable files, not just database rows |
 | ⚡ Real-time updates | ✅ shipped | SSE event streaming from the backend to every open room |
@@ -119,7 +119,7 @@ output parsing, capabilities, and lifecycle.
 | `codex-cli` | Codex CLI | `pty-cli` | ✅ MVP | Auto-discovers `codex`/`codex.exe`; structured `<agent-message>` output |
 | `claude-cli` | Claude Code | `pty-cli` | ✅ MVP | Auto-discovers `claude`/`claude.exe`; structured `<agent-message>` output |
 | `glm-cli` | GLM CLI | `pty-cli` | 🟡 Experimental | Auto-discovers `glm`/`glm.exe`; same `<agent-message>` contract as Codex/Claude |
-| `cursor-agent` | Cursor-style agents | `editor-bridge` | 🗓️ Planned | Requires a local bridge contract |
+| `cursor-agent` | Cursor-style agents | `editor-bridge` | 🟡 Experimental | Local/remote bridge configured via `EDITOR_BRIDGE_URL` / `EDITOR_BRIDGE_API_KEY` / `EDITOR_BRIDGE_MODEL` |
 | `harness-agent` | Harness-style agents | `cloud-api` | 🟡 Experimental | OpenAI-compatible HTTP bridge configured via `HARNESS_API_URL` / `HARNESS_API_KEY` / `HARNESS_MODEL` |
 
 Adapters declare capabilities honestly — including that **approval interception is not yet a complete sandbox**.
@@ -230,7 +230,7 @@ Decision Panel · Approval Panel · Terminal Drawer · Artifact Panel · Diff Re
 - **✅ Phase 2 — Multi-agent & roles** · role/template registries, multiple agents per room, structured messages, turn assignment
 - **✅ Phase 3 — Decisions & approvals** · blocking decision gates, risk-based approvals, audit views
 - **✅ Phase 4 — Worktrees & diff review** · per-agent worktrees, diff scanning, patch artifacts, approval-gated merge/discard flows
-- **🟡 Phase 5 — Compatibility expansion** · `cli-once`, `glm-cli`, and `harness-agent` are experimental; editor bridges remain planned
+- **🟡 Phase 5 — Compatibility expansion** · `cli-once`, `glm-cli`, `harness-agent`, and `cursor-agent` editor bridge are experimental
 - **🔶 Phase 6 — Hardening** · crash recovery, sandboxing, sample packs, contribution guide *(in progress)*
 
 ---

@@ -1,3 +1,4 @@
+import type { RiskLevel } from "@maw/shared/approvals"
 import type { ActorType, BaseEvent, EventVisibility } from "@maw/shared/events"
 import { createId } from "@maw/shared/ids"
 import type { AgentAdapter } from "./adapters/agent-adapter.js"
@@ -15,6 +16,15 @@ export type StartSessionInput = {
   displayName?: string
   worktreePath?: string
   onEvent?: (event: BaseEvent) => void
+  requestApproval?: (input: {
+    taskRoomId: string
+    agentId: string
+    sessionId: string
+    title: string
+    riskLevel: RiskLevel
+    approveInput: string
+    rejectInput: string
+  }) => string
 }
 
 export type SessionStatus = "running" | "stopped"
@@ -45,6 +55,11 @@ type ManagedSession = SessionSnapshot & {
   adapter: AgentAdapter
   proc: PtyProcess
   record(event: BaseEvent): void
+  pendingApproval?: {
+    approvalId: string
+    approveInput: string
+    rejectInput: string
+  }
 }
 
 export class SessionManager {
@@ -113,6 +128,26 @@ export class SessionManager {
       for (const event of parsed.events) {
         record({ ...event, payload: { ...event.payload, agentId: input.agentId, sessionId } })
       }
+
+      if (!session.pendingApproval) {
+        const detected = input.adapter.detectApprovalPrompt?.({ chunk })
+        if (detected && input.requestApproval) {
+          const approvalId = input.requestApproval({
+            taskRoomId: input.taskRoomId,
+            agentId: input.agentId,
+            sessionId,
+            title: detected.title,
+            riskLevel: detected.riskLevel,
+            approveInput: detected.approveInput,
+            rejectInput: detected.rejectInput
+          })
+          session.pendingApproval = {
+            approvalId,
+            approveInput: detected.approveInput,
+            rejectInput: detected.rejectInput
+          }
+        }
+      }
     })
 
     proc.onExit(exit => {
@@ -152,6 +187,33 @@ export class SessionManager {
         agentId: session.agentId,
         sessionId,
         content: input.content
+      }
+    }
+    session.record(event)
+    return [event]
+  }
+
+  sendApprovalDecision(sessionId: string, approvalId: string, decision: "approve" | "reject"): BaseEvent[] {
+    const session = this.requireSession(sessionId)
+    if (!session.pendingApproval || session.pendingApproval.approvalId !== approvalId) return []
+
+    session.proc.write(decision === "approve" ? session.pendingApproval.approveInput : session.pendingApproval.rejectInput)
+    session.pendingApproval = undefined
+    session.updatedAt = new Date().toISOString()
+
+    const event: BaseEvent = {
+      id: createId("event"),
+      taskRoomId: session.taskRoomId,
+      type: "message.user",
+      actorType: "user",
+      actorId: "approval",
+      timestamp: session.updatedAt,
+      visibility: "public",
+      payload: {
+        format: "markdown",
+        agentId: session.agentId,
+        sessionId,
+        content: decision === "approve" ? "Approved CLI approval prompt" : "Rejected CLI approval prompt"
       }
     }
     session.record(event)

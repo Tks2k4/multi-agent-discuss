@@ -36,6 +36,10 @@ export HARNESS_MODEL="your-model"       # optional
 
 The bridge sends OpenAI-compatible `POST {HARNESS_API_URL}/chat/completions` requests with `{ messages, model? }` and an optional `Authorization: Bearer <key>` header. The response can use `choices[0].message.content`, `content`, `output_text`, or `response`; the bridge wraps the text in an `<agent-message>` block so it appears in the room timeline.
 
+The `cursor-agent` editor bridge uses the same pattern with `EDITOR_BRIDGE_URL`, `EDITOR_BRIDGE_API_KEY`, and `EDITOR_BRIDGE_MODEL`.
+
+When a PTY agent prints a common approval prompt (for example `Allow? [y/N]`), the server creates a pending approval. Approving it writes `y` to the agent; rejecting writes `n`. This interception is experimental and pattern-based.
+
 ## Start A Session
 
 From the web UI, open a task room, choose an adapter preset, choose a role, optionally enter a command, and press `Start`.

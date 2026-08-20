@@ -3,28 +3,13 @@ import type { AgentAdapter } from "../sessions/adapters/agent-adapter.js"
 import { CliOnceAdapter } from "../sessions/adapters/cli-once-adapter.js"
 import { ClaudeCliAdapter } from "../sessions/adapters/claude-cli-adapter.js"
 import { CodexCliAdapter } from "../sessions/adapters/codex-cli-adapter.js"
+import { CursorEditorBridgeAdapter, isEditorBridgeConfigured } from "../sessions/adapters/cursor-editor-bridge-adapter.js"
 import { GenericPtyAdapter } from "../sessions/adapters/generic-pty-adapter.js"
 import { GlmCliAdapter } from "../sessions/adapters/glm-cli-adapter.js"
 import { HarnessCloudAdapter, isHarnessConfigured } from "../sessions/adapters/harness-cloud-adapter.js"
 import { nodeCommandResolver, type CommandResolver } from "./command-resolver.js"
 
-const plannedAdapters: AgentAdapterDescriptor[] = [
-  {
-    id: "cursor-agent",
-    displayName: "Cursor-style Agent",
-    kind: "editor-bridge",
-    maturity: "planned",
-    availability: "planned",
-    capabilities: {
-      supportsInteractiveSession: false,
-      supportsResume: false,
-      supportsStructuredOutput: false,
-      supportsFileEditing: true,
-      supportsProjectWorkspace: true,
-      supportsApprovalInterception: false
-    }
-  }
-]
+const plannedAdapters: AgentAdapterDescriptor[] = []
 
 export type AgentRegistryOptions = {
   commandResolver?: CommandResolver
@@ -42,6 +27,7 @@ export class AgentRegistry {
     this.register(new ClaudeCliAdapter())
     this.register(new GlmCliAdapter())
     this.register(new HarnessCloudAdapter())
+    this.register(new CursorEditorBridgeAdapter())
   }
 
   register(adapter: AgentAdapter): void {
@@ -61,6 +47,14 @@ export class AgentRegistry {
       if (adapter.id === "glm-cli") return this.withCliDiscovery(adapter, ["glm.exe", "glm"])
       if (adapter.id === "harness-agent") {
         const configured = isHarnessConfigured()
+        return {
+          ...adapter,
+          availability: configured ? ("configured" as const) : ("unsupported" as const),
+          defaultCommand: configured ? adapter.defaultCommand : undefined
+        }
+      }
+      if (adapter.id === "cursor-agent") {
+        const configured = isEditorBridgeConfigured()
         return {
           ...adapter,
           availability: configured ? ("configured" as const) : ("unsupported" as const),

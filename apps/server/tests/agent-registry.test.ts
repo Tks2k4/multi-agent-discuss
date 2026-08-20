@@ -57,6 +57,11 @@ describe("AgentRegistry", () => {
       maturity: "experimental",
       availability: "unsupported"
     })
+    expect(adapters.find(adapter => adapter.id === "cursor-agent")).toMatchObject({
+      kind: "editor-bridge",
+      maturity: "experimental",
+      availability: "unsupported"
+    })
   })
 
   it("returns runnable adapters by id", () => {

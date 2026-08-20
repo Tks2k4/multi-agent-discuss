@@ -65,7 +65,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
     sessions,
     worktrees
   )
-  await registerApprovalRoutes(app, approvals, taskRooms, sse, worktrees)
+  await registerApprovalRoutes(app, approvals, taskRooms, sse, worktrees, sessions)
   app.get("/api/health", async () => ({ status: "ok", uptime: process.uptime() }))
   app.addHook("onClose", async () => db.close())
 
