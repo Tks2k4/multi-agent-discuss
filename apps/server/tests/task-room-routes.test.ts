@@ -21,6 +21,13 @@ afterEach(async () => {
 })
 
 describe("task room routes", () => {
+  it("exposes a health endpoint", async () => {
+    const app = await testApp()
+    const res = await app.inject({ method: "GET", url: "/api/health" })
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toMatchObject({ status: "ok" })
+  })
+
   it("creates, lists, snapshots, and accepts SSE subscriptions", async () => {
     const app = await testApp()
 

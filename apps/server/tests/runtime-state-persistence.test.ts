@@ -154,4 +154,9 @@ describe("runtime state persistence", () => {
       status: "stopped"
     })
   })
+
+  it("returns no recovery events when there are no stale running sessions", () => {
+    const { service } = createService()
+    expect(service.recoverStaleSessions()).toEqual([])
+  })
 })

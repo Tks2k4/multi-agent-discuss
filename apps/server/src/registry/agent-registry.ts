@@ -1,5 +1,6 @@
 import type { AgentAdapterDescriptor } from "@maw/shared/agents"
 import type { AgentAdapter } from "../sessions/adapters/agent-adapter.js"
+import { CliOnceAdapter } from "../sessions/adapters/cli-once-adapter.js"
 import { ClaudeCliAdapter } from "../sessions/adapters/claude-cli-adapter.js"
 import { CodexCliAdapter } from "../sessions/adapters/codex-cli-adapter.js"
 import { GenericPtyAdapter } from "../sessions/adapters/generic-pty-adapter.js"
@@ -36,6 +37,7 @@ export class AgentRegistry {
   constructor(options: AgentRegistryOptions = {}) {
     this.commandResolver = options.commandResolver ?? nodeCommandResolver
     this.register(new GenericPtyAdapter())
+    this.register(new CliOnceAdapter())
     this.register(new CodexCliAdapter())
     this.register(new ClaudeCliAdapter())
     this.register(new GlmCliAdapter())

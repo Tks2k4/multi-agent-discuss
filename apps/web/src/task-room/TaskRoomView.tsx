@@ -3,6 +3,7 @@ import type { TaskRoomState } from "@maw/shared/api"
 import type { BaseEvent } from "@maw/shared/events"
 import { useEffect, useMemo, useState } from "react"
 import {
+  exportTaskRoom,
   listAgentAdapters,
   listRoles,
   listSessions,
@@ -27,6 +28,17 @@ export function TaskRoomView({ snapshot }: { snapshot: TaskRoomState }) {
   const worktrees = snapshot.worktrees ?? []
   const approvals = snapshot.approvals ?? []
 
+  async function handleExport() {
+    const data = await exportTaskRoom(snapshot.taskRoom.id)
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })
+    const url = URL.createObjectURL(blob)
+    const anchor = document.createElement("a")
+    anchor.href = url
+    anchor.download = `${snapshot.taskRoom.id}.json`
+    anchor.click()
+    URL.revokeObjectURL(url)
+  }
+
   return (
     <main className="task-room">
       <header className="task-header">
@@ -36,6 +48,9 @@ export function TaskRoomView({ snapshot }: { snapshot: TaskRoomState }) {
           <p>{snapshot.taskRoom.goal}</p>
         </div>
         <span className="status-chip">{snapshot.taskRoom.status}</span>
+        <button className="secondary-button" type="button" onClick={handleExport}>
+          Export JSON
+        </button>
       </header>
       <AgentRoster events={snapshot.events} />
       <section className="chat-column">

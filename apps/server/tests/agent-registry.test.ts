@@ -7,6 +7,7 @@ describe("AgentRegistry", () => {
 
     expect(adapters.map(adapter => adapter.id)).toEqual([
       "generic-pty",
+      "cli-once",
       "codex-cli",
       "claude-cli",
       "glm-cli",
@@ -20,6 +21,15 @@ describe("AgentRegistry", () => {
       capabilities: {
         supportsInteractiveSession: true,
         supportsStructuredOutput: true,
+        supportsProjectWorkspace: true
+      }
+    })
+    expect(adapters.find(adapter => adapter.id === "cli-once")).toMatchObject({
+      kind: "cli-once",
+      maturity: "experimental",
+      availability: "configured",
+      capabilities: {
+        supportsInteractiveSession: false,
         supportsProjectWorkspace: true
       }
     })

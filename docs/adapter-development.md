@@ -62,6 +62,8 @@ Phase 2 declares approval interception for Codex CLI and Claude Code as a capabi
 
 Lifecycle state is persisted into `agents` and `pty_sessions` via the task room event path. Runtime consumers should read current session state from `GET /api/task-rooms/:id/sessions` rather than reconstructing it from the full event stream.
 
+`cli-once` is a one-shot variant of the same PTY launch path. It declares `supportsInteractiveSession: false` and is intended for commands that run once, emit an `<agent-message>`, and exit.
+
 ## Cloud API Bridge Adapter
 
 `harness-agent` is an experimental cloud API adapter. It does not talk to a PTY CLI directly; it launches a local Node bridge process (`harness-bridge.mjs`) that reads prompt lines from stdin, forwards them to an OpenAI-compatible HTTP chat endpoint, and writes the response wrapped in `<agent-message>`.

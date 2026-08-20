@@ -24,6 +24,8 @@ Codex CLI discovery checks for `codex.exe` and `codex`. Claude Code discovery ch
 
 The Generic PTY adapter is always `configured`, but it has no default command. Provide a command override when starting a session.
 
+The `cli-once` adapter is also `configured` and requires a command override. It is meant for one-shot commands that produce an `<agent-message>` and exit; it does not support interactive follow-up.
+
 The `harness-agent` adapter is a cloud API bridge. It appears as `configured` when `HARNESS_API_URL` is set, otherwise `unsupported`. Set these environment variables before starting the backend:
 
 ```bash

@@ -5,6 +5,7 @@ Phase 2 separates adapter maturity from local availability. A runnable adapter c
 | Adapter ID | Agent | Kind | Availability | Maturity | Command Source | Interactive Session | File Editing | Structured Output | Approval Interception | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `generic-pty` | Generic PTY CLI | `pty-cli` | `configured` | `mvp` | User-supplied command override | Yes | Depends on command | Prompt-based `<agent-message>` | No | Use for local scripts, fake agents, or CLIs without a dedicated adapter. |
+| `cli-once` | One-shot CLI | `cli-once` | `configured` | `experimental` | User-supplied command override | No | Depends on command | Prompt-based `<agent-message>` | No | Run once, produce output, then exit. |
 | `codex-cli` | Codex CLI | `pty-cli` | `installed` if `codex.exe` or `codex` is found; otherwise `unsupported` | `mvp` | Auto-discovered default command or explicit override | Yes | Yes | Prompt-based `<agent-message>` | Capability declared; sandboxing not complete | First real coding-agent adapter target. |
 | `claude-cli` | Claude Code | `pty-cli` | `installed` if `claude.exe` or `claude` is found; otherwise `unsupported` | `mvp` | Auto-discovered default command or explicit override | Yes | Yes | Prompt-based `<agent-message>` | Capability declared; sandboxing not complete | First real Claude adapter target. |
 | `glm-cli` | GLM CLI | `pty-cli` | `installed` if `glm.exe` or `glm` is found; otherwise `unsupported` | `experimental` | Auto-discovered default command or explicit override | Yes | Yes | Prompt-based `<agent-message>` | No | Shares the same PTY CLI contract as Codex/Claude; treat as experimental until the GLM CLI IO contract is confirmed. |
@@ -20,6 +21,6 @@ Phase 2 separates adapter maturity from local availability. A runnable adapter c
 
 ## Current Support Notes
 
-Codex CLI and Claude Code remain the primary local CLI adapters. `glm-cli` is an experimental PTY CLI adapter with the same command discovery and `<agent-message>` contract. `harness-agent` is an experimental cloud API adapter backed by a local Node bridge: it is listed as `configured` when `HARNESS_API_URL` is present, otherwise `unsupported`. Cursor-style agents stay in the registry and docs as planned integrations until their editor bridge contract is known.
+Codex CLI and Claude Code remain the primary local CLI adapters. `cli-once` is an experimental one-shot CLI adapter for commands that run once and exit. `glm-cli` is an experimental PTY CLI adapter with the same command discovery and `<agent-message>` contract. `harness-agent` is an experimental cloud API adapter backed by a local Node bridge: it is listed as `configured` when `HARNESS_API_URL` is present, otherwise `unsupported`. Cursor-style agents stay in the registry and docs as planned integrations until their editor bridge contract is known.
 
 No Phase 2 adapter should be described as a complete sandbox. The platform can launch agents in a chosen workspace/worktree, persist PTY logs, and expose lifecycle events, but it does not yet block every dangerous command issued inside a CLI agent.
