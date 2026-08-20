@@ -29,7 +29,8 @@ describe("create task flow", () => {
       approvals: [],
       artifacts: [],
       terminalChunks: [],
-      diffSummaries: []
+      diffSummaries: [],
+      worktrees: []
     }
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)

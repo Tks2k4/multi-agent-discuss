@@ -9,7 +9,7 @@ Phase 2 separates adapter maturity from local availability. A runnable adapter c
 | `claude-cli` | Claude Code | `pty-cli` | `installed` if `claude.exe` or `claude` is found; otherwise `unsupported` | `mvp` | Auto-discovered default command or explicit override | Yes | Yes | Prompt-based `<agent-message>` | Capability declared; sandboxing not complete | First real Claude adapter target. |
 | `glm-cli` | GLM CLI | `pty-cli` | `planned` | `planned` | Not defined yet | No Phase 2 runtime | Unknown | Expected prompt-based path | No | Needs a stable local command and IO contract before implementation. |
 | `cursor-agent` | Cursor-style Agent | `editor-bridge` | `planned` | `planned` | Future editor bridge/API | No Phase 2 runtime | Yes, bridge-dependent | Bridge-dependent | Bridge-dependent | Requires a local bridge contract rather than raw PTY launching. |
-| `harness-agent` | Harness-style Agent | `cloud-api` | `planned` | `planned` | Future cloud/API connector | No Phase 2 runtime | Remote/API-dependent | API-dependent | API-dependent | Requires API credentials, remote lifecycle model, and result mapping. |
+| `harness-agent` | Harness-style Agent | `cloud-api` | `configured` if `HARNESS_API_URL` is set; otherwise `unsupported` | `experimental` | Local Node bridge + `HARNESS_API_URL` / `HARNESS_API_KEY` / `HARNESS_MODEL` | Yes (bridge keeps a local session) | No local file editing | Prompt-based `<agent-message>` from API output | No | Sends OpenAI-compatible chat requests through a local bridge process; API-dependent. |
 
 ## Availability Definitions
 
@@ -20,6 +20,6 @@ Phase 2 separates adapter maturity from local availability. A runnable adapter c
 
 ## Current Support Notes
 
-Codex CLI and Claude Code are the only specific real-agent adapters implemented in Phase 2. GLM CLI, Cursor-style, and Harness-style agents stay in the registry and docs as planned integrations until their command, bridge, or API contracts are known.
+Codex CLI and Claude Code remain the primary local CLI adapters. `harness-agent` is now an experimental cloud API adapter backed by a local Node bridge: it is listed as `configured` when `HARNESS_API_URL` is present, otherwise `unsupported`. GLM CLI and Cursor-style agents stay in the registry and docs as planned integrations until their command, bridge, or API contracts are known.
 
 No Phase 2 adapter should be described as a complete sandbox. The platform can launch agents in a chosen workspace/worktree, persist PTY logs, and expose lifecycle events, but it does not yet block every dangerous command issued inside a CLI agent.

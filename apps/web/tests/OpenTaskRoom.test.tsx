@@ -36,7 +36,8 @@ const roomState: TaskRoomState = {
   approvals: [],
   artifacts: [],
   terminalChunks: [],
-  diffSummaries: []
+  diffSummaries: [],
+  worktrees: []
 }
 
 afterEach(() => {

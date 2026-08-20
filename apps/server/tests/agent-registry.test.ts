@@ -9,9 +9,9 @@ describe("AgentRegistry", () => {
       "generic-pty",
       "codex-cli",
       "claude-cli",
+      "harness-agent",
       "glm-cli",
-      "cursor-agent",
-      "harness-agent"
+      "cursor-agent"
     ])
     expect(adapters.find(adapter => adapter.id === "generic-pty")).toMatchObject({
       kind: "pty-cli",
@@ -38,8 +38,8 @@ describe("AgentRegistry", () => {
     })
     expect(adapters.find(adapter => adapter.id === "harness-agent")).toMatchObject({
       kind: "cloud-api",
-      maturity: "planned",
-      availability: "planned"
+      maturity: "experimental",
+      availability: "unsupported"
     })
   })
 

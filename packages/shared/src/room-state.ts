@@ -63,6 +63,23 @@ export type DiffSummary = {
   timestamp: string
 }
 
+export type DiffStat = {
+  filesChanged: number
+  insertions: number
+  deletions: number
+}
+
+export type WorktreeSummary = {
+  agentId: string
+  path: string
+  createdAt: string
+  diffStat?: DiffStat
+  diffUpdatedAt?: string
+  patchPath?: string
+  merged?: boolean
+  discarded?: boolean
+}
+
 export type TaskRoomState = {
   taskRoom: TaskRoom
   events: BaseEvent[]
@@ -73,6 +90,7 @@ export type TaskRoomState = {
   artifacts: ArtifactSummary[]
   terminalChunks: TerminalChunk[]
   diffSummaries: DiffSummary[]
+  worktrees: WorktreeSummary[]
 }
 
 export type ProjectTaskRoomStateInput = {
@@ -92,7 +110,8 @@ export function projectTaskRoomState(input: ProjectTaskRoomStateInput): TaskRoom
     approvals: input.approvals,
     artifacts: projectArtifacts(input.events),
     terminalChunks: projectTerminalChunks(input.events),
-    diffSummaries: projectDiffSummaries(input.events)
+    diffSummaries: projectDiffSummaries(input.events),
+    worktrees: projectWorktrees(input.events)
   }
 }
 
@@ -174,6 +193,44 @@ function projectDiffSummaries(events: BaseEvent[]): DiffSummary[] {
       timestamp: event.timestamp
     }
   })
+}
+
+function projectWorktrees(events: BaseEvent[]): WorktreeSummary[] {
+  const worktrees = new Map<string, WorktreeSummary>()
+
+  for (const event of events) {
+    const agentId = stringPayload(event.payload, "agentId")
+    if (!agentId) continue
+
+    if (event.type === "worktree.created") {
+      const path = stringPayload(event.payload, "path")
+      if (!path) continue
+      worktrees.set(agentId, { agentId, path, createdAt: event.timestamp })
+      continue
+    }
+
+    const worktree = worktrees.get(agentId)
+    if (!worktree) continue
+
+    if (event.type === "worktree.diff_updated") {
+      const diffStat = recordPayload(event.payload, "diffStat") ?? event.payload
+      worktree.diffStat = {
+        filesChanged: numberPayload(diffStat, "filesChanged") ?? numberPayload(diffStat, "files") ?? 0,
+        insertions: numberPayload(diffStat, "insertions") ?? numberPayload(diffStat, "added") ?? 0,
+        deletions: numberPayload(diffStat, "deletions") ?? numberPayload(diffStat, "removed") ?? 0
+      }
+      worktree.diffUpdatedAt = event.timestamp
+      worktree.patchPath = stringPayload(event.payload, "patchPath") ?? worktree.patchPath
+    } else if (event.type === "worktree.patch_created") {
+      worktree.patchPath = stringPayload(event.payload, "patchPath") ?? worktree.patchPath
+    } else if (event.type === "worktree.merged") {
+      worktree.merged = true
+    } else if (event.type === "worktree.discarded") {
+      worktree.discarded = true
+    }
+  }
+
+  return [...worktrees.values()]
 }
 
 function optionPayload(payload: Record<string, unknown>, key: string): DecisionOption[] {

@@ -3014,7 +3014,7 @@ Create `docs/agent-compatibility-matrix.md`:
 | Claude Code | pty-cli | Yes | Yes | Yes | Prompt-based | Experimental | planned |
 | GLM CLI | pty-cli | Unknown | Yes | Unknown | Prompt-based | No | planned |
 | Cursor-style Agent | editor-bridge | No | Yes | Yes | Bridge-dependent | Bridge-dependent | planned |
-| Harness-style Agent | cloud-api | No | Remote | Remote | API-dependent | API-dependent | planned |
+| Harness-style Agent | cloud-api | Yes (local bridge) | Remote | Remote | Prompt-based | API-dependent | experimental |
 ```
 
 - [ ] **Step 2: Create adapter development guide**

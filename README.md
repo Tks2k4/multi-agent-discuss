@@ -2,7 +2,7 @@
 
 **A local-first control room for orchestrating multiple coding agents as one disciplined team.**
 
-[![Status](https://img.shields.io/badge/status-MVP%20%E2%80%94%20phases%201%E2%80%933%20shipped-yellow)](https://github.com/sjc88661/multi-agent-discuss)
+[![Status](https://img.shields.io/badge/status-MVP%20%E2%80%94%20phases%201%E2%80%934%20shipped-yellow)](https://github.com/sjc88661/multi-agent-discuss)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6)](https://www.typescriptlang.org/)
 [![Fastify](https://img.shields.io/badge/Fastify-5.x-000000)](https://fastify.dev/)
 [![React](https://img.shields.io/badge/React-18-61DAFB)](https://react.dev/)
@@ -39,11 +39,11 @@ Local-first by design: no accounts, no cloud, no telemetry. It runs on your mach
 | --- | --- | --- |
 | 🗣️ Task Rooms | ✅ shipped | Browser-based rooms with goal, members, timeline, decisions, approvals, artifacts |
 | 🤖 Persistent PTY agents | ✅ shipped | Long-lived agent sessions that survive UI refreshes, with status tracking and raw terminal logs |
-| 🧩 Agent-agnostic adapters | ✅ shipped | `generic-pty`, `codex-cli`, `claude-cli` with automatic command discovery; registry extensible via a documented interface |
+| 🧩 Agent-agnostic adapters | ✅ shipped | `generic-pty`, `codex-cli`, `claude-cli`, and experimental `harness-agent` cloud bridge; registry extensible via a documented interface |
 | 👥 Role cards & task templates | ✅ shipped | Human-readable YAML files — 6 roles, 4 templates, editable and versionable |
 | ⚙️ Orchestrator with decision gates | ✅ shipped | Rule-driven engine raises **blocking** decision requests before execution; pluggable strategy layer |
 | 🛡️ Risk-based approvals | ✅ shipped | Low/medium/high risk classification with approve / reject / modify resolution and full history |
-| 🌳 Worktree isolation & diff review | 🔶 in progress | One git worktree per executing agent, diff-stat scanning, patch/merge review flow |
+| 🌳 Worktree isolation & diff review | ✅ shipped | One git worktree per executing agent, diff-stat scanning, patch artifacts, approval-gated merge and discard flow |
 | 📦 Durable artifacts | ✅ shipped | Markdown task reports, decision logs, patches — written as readable files, not just database rows |
 | ⚡ Real-time updates | ✅ shipped | SSE event streaming from the backend to every open room |
 | 🔍 Event sourcing | ✅ shipped | 23 event types, projected into timeline, decisions, terminals, artifacts, and diff views |
@@ -119,7 +119,7 @@ output parsing, capabilities, and lifecycle.
 | `claude-cli` | Claude Code | `pty-cli` | ✅ MVP | Auto-discovers `claude`/`claude.exe`; structured `<agent-message>` output |
 | `glm-cli` | GLM CLI | `pty-cli` | 🗓️ Planned | Waiting on a stable local command and IO contract |
 | `cursor-agent` | Cursor-style agents | `editor-bridge` | 🗓️ Planned | Requires a local bridge contract |
-| `harness-agent` | Harness-style agents | `cloud-api` | 🗓️ Planned | Requires API credentials and a remote lifecycle model |
+| `harness-agent` | Harness-style agents | `cloud-api` | 🟡 Experimental | OpenAI-compatible HTTP bridge configured via `HARNESS_API_URL` / `HARNESS_API_KEY` / `HARNESS_MODEL` |
 
 Adapters declare capabilities honestly — including that **approval interception is not yet a complete sandbox**.
 Isolation, audit logs, and visible terminal output are the current safeguards. Full details in
@@ -228,8 +228,8 @@ Decision Panel · Approval Panel · Terminal Drawer · Artifact Panel · Diff Re
 - **✅ Phase 1 — Room skeleton** · web app, API, SQLite event store, single PTY agent, live timeline
 - **✅ Phase 2 — Multi-agent & roles** · role/template registries, multiple agents per room, structured messages, turn assignment
 - **✅ Phase 3 — Decisions & approvals** · blocking decision gates, risk-based approvals, audit views
-- **🔶 Phase 4 — Worktrees & diff review** · per-agent worktrees, diff scanning, patch/merge flows *(in progress)*
-- **🗓️ Phase 5 — Compatibility expansion** · GLM CLI, editor bridges, cloud/platform adapters
+- **✅ Phase 4 — Worktrees & diff review** · per-agent worktrees, diff scanning, patch artifacts, approval-gated merge/discard flows
+- **🟡 Phase 5 — Compatibility expansion** · `harness-agent` cloud API bridge is experimental; GLM CLI and editor bridges remain planned
 - **🗓️ Phase 6 — Hardening** · crash recovery, sandboxing, sample packs, contribution guide
 
 ---

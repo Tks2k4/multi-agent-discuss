@@ -85,6 +85,8 @@ export class TaskRoomService {
     if (event.type === "message.user") this.persistAgentActivity(event)
     if (event.type === "pty.output") this.persistPtyOutput(event)
     if (event.type === "agent.stopped") this.persistAgentStopped(event)
+    if (event.type === "worktree.created") this.persistWorktreeCreated(event)
+    if (event.type === "worktree.diff_updated") this.persistWorktreeDiff(event)
   }
 
   private persistAgentStarted(event: BaseEvent): void {
@@ -200,6 +202,59 @@ export class TaskRoomService {
       this.db.prepare("UPDATE pty_sessions SET status = 'stopped', stopped_at = ? WHERE id = ?").run(event.timestamp, sessionId)
     }
   }
+
+  private persistWorktreeCreated(event: BaseEvent): void {
+    const payload = event.payload
+    const agentId = stringValue(payload, "agentId")
+    const path = stringValue(payload, "path")
+    if (!agentId || !path) return
+
+    this.db
+      .prepare(
+        `INSERT INTO worktree_snapshots (
+          id, task_room_id, agent_id, path, git_base_ref, diff_stat_json, last_scan_at
+        ) VALUES (
+          @id, @taskRoomId, @agentId, @path, @baseRef, '{}', @timestamp
+        )
+        ON CONFLICT(id) DO UPDATE SET
+          task_room_id = excluded.task_room_id,
+          agent_id = excluded.agent_id,
+          path = excluded.path,
+          git_base_ref = excluded.git_base_ref,
+          last_scan_at = excluded.last_scan_at`
+      )
+      .run({
+        id: `${event.taskRoomId}:${agentId}`,
+        taskRoomId: event.taskRoomId,
+        agentId,
+        path,
+        baseRef: stringValue(payload, "baseRef", "HEAD") ?? "HEAD",
+        timestamp: event.timestamp
+      })
+  }
+
+  private persistWorktreeDiff(event: BaseEvent): void {
+    const payload = event.payload
+    const agentId = stringValue(payload, "agentId")
+    if (!agentId) return
+    const diffStat = recordValue(payload, "diffStat") ?? payload
+    const filesChanged = numberValue(diffStat, "filesChanged") ?? numberValue(diffStat, "files") ?? 0
+    const insertions = numberValue(diffStat, "insertions") ?? numberValue(diffStat, "added") ?? 0
+    const deletions = numberValue(diffStat, "deletions") ?? numberValue(diffStat, "removed") ?? 0
+
+    this.db
+      .prepare(
+        `UPDATE worktree_snapshots
+         SET diff_stat_json = @diffStatJson, last_scan_at = @timestamp
+         WHERE task_room_id = @taskRoomId AND agent_id = @agentId`
+      )
+      .run({
+        diffStatJson: JSON.stringify({ filesChanged, insertions, deletions }),
+        timestamp: event.timestamp,
+        taskRoomId: event.taskRoomId,
+        agentId
+      })
+  }
 }
 
 type TaskRoomRow = {
@@ -279,4 +334,14 @@ function stringValue(payload: Record<string, unknown>, key: string, fallback?: s
 function stringArrayValue(payload: Record<string, unknown>, key: string): string[] {
   const value = payload[key]
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []
+}
+
+function numberValue(payload: Record<string, unknown>, key: string): number | undefined {
+  const value = payload[key]
+  return typeof value === "number" ? value : undefined
+}
+
+function recordValue(payload: Record<string, unknown>, key: string): Record<string, unknown> | undefined {
+  const value = payload[key]
+  return value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined
 }

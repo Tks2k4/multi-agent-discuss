@@ -11,6 +11,7 @@ import type { RoleRegistry } from "../registry/role-registry.js"
 import type { TemplateRegistry } from "../registry/template-registry.js"
 import type { SseBroker } from "../realtime/sse-broker.js"
 import type { SessionManager } from "../sessions/session-manager.js"
+import type { WorktreeManager } from "../workspace/worktree-manager.js"
 import type { TaskRoomService } from "./task-room-service.js"
 
 type StartAgentBody = {
@@ -44,7 +45,8 @@ export async function registerTaskRoomRoutes(
   artifacts: ArtifactService,
   approvals: ApprovalService,
   agents: AgentRegistry,
-  sessions: SessionManager
+  sessions: SessionManager,
+  worktrees: WorktreeManager
 ): Promise<void> {
   app.get("/api/agents/adapters", async () => agents.list())
   app.get("/api/roles", async () => roles.list())
@@ -218,6 +220,183 @@ export async function registerTaskRoomRoutes(
     return { path }
   })
 
+  app.get<{ Params: { id: string } }>("/api/task-rooms/:id/worktrees", async (request, reply) => {
+    if (!isSafeSegment(request.params.id)) return reply.code(400).send({ error: "Invalid task room id" })
+    return worktrees.list(request.params.id)
+  })
+
+  app.post<{ Params: { id: string }; Body: { agentId: string; baseRef?: string } }>(
+    "/api/task-rooms/:id/worktrees",
+    async (request, reply) => {
+      if (!isSafeSegment(request.params.id)) return reply.code(400).send({ error: "Invalid task room id" })
+      if (!request.body.agentId) return reply.code(400).send({ error: "agentId is required" })
+      if (!isSafeSegment(request.body.agentId)) {
+        return reply.code(400).send({ error: "agentId contains invalid characters" })
+      }
+      try {
+        taskRooms.snapshot(request.params.id)
+      } catch (error) {
+        if (error instanceof Error && error.message.startsWith("Task room not found:")) {
+          return reply.code(404).send({ error: "Task room not found" })
+        }
+        throw error
+      }
+
+      const existing = findWorktree(worktrees, request.params.id, request.body.agentId)
+      if (existing) return { agentId: request.body.agentId, path: existing.path }
+
+      const baseRef = request.body.baseRef ?? "HEAD"
+      const path = worktrees.create(request.params.id, request.body.agentId, baseRef)
+      const event: BaseEvent = {
+        id: createId("event"),
+        taskRoomId: request.params.id,
+        type: "worktree.created",
+        actorType: "system",
+        actorId: "worktree-manager",
+        timestamp: new Date().toISOString(),
+        visibility: "public",
+        payload: { agentId: request.body.agentId, path, baseRef: worktrees.baseRef(path) }
+      }
+      taskRooms.appendEvent(event)
+      sse.publish(event)
+      return { agentId: request.body.agentId, path }
+    }
+  )
+
+  app.post<{ Params: { id: string; agentId: string } }>(
+    "/api/task-rooms/:id/worktrees/:agentId/diff",
+    async (request, reply) => {
+      if (!isSafeSegment(request.params.id) || !isSafeSegment(request.params.agentId)) {
+        return reply.code(400).send({ error: "Invalid task room or agent id" })
+      }
+      const worktree = findWorktree(worktrees, request.params.id, request.params.agentId)
+      if (!worktree) return reply.code(404).send({ error: "Worktree not found" })
+
+      const diffStat = worktrees.diffStat(worktree.path)
+      const patchPath = worktrees.writePatch(request.params.id, request.params.agentId, worktree.path)
+      const timestamp = new Date().toISOString()
+
+      const diffEvent: BaseEvent = {
+        id: createId("event"),
+        taskRoomId: request.params.id,
+        type: "worktree.diff_updated",
+        actorType: "system",
+        actorId: "worktree-manager",
+        timestamp,
+        visibility: "public",
+        payload: { agentId: request.params.agentId, path: worktree.path, diffStat, patchPath }
+      }
+      taskRooms.appendEvent(diffEvent)
+      sse.publish(diffEvent)
+
+      const patchEvent: BaseEvent = {
+        id: createId("event"),
+        taskRoomId: request.params.id,
+        type: "worktree.patch_created",
+        actorType: "system",
+        actorId: "worktree-manager",
+        timestamp,
+        visibility: "public",
+        payload: { agentId: request.params.agentId, path: worktree.path, patchPath }
+      }
+      taskRooms.appendEvent(patchEvent)
+      sse.publish(patchEvent)
+
+      const artifactEvent: BaseEvent = {
+        id: createId("event"),
+        taskRoomId: request.params.id,
+        type: "artifact.created",
+        actorType: "system",
+        actorId: "worktree-manager",
+        timestamp,
+        visibility: "public",
+        payload: { title: `Patch: ${request.params.agentId}`, path: patchPath, kind: "patch" }
+      }
+      taskRooms.appendEvent(artifactEvent)
+      sse.publish(artifactEvent)
+
+      return { agentId: request.params.agentId, path: worktree.path, diffStat, patchPath }
+    }
+  )
+
+  app.get<{ Params: { id: string; agentId: string } }>(
+    "/api/task-rooms/:id/worktrees/:agentId/diff",
+    async (request, reply) => {
+      if (!isSafeSegment(request.params.id) || !isSafeSegment(request.params.agentId)) {
+        return reply.code(400).send({ error: "Invalid task room or agent id" })
+      }
+      const worktree = findWorktree(worktrees, request.params.id, request.params.agentId)
+      if (!worktree) return reply.code(404).send({ error: "Worktree not found" })
+      return { agentId: request.params.agentId, path: worktree.path, patch: worktrees.diff(worktree.path) }
+    }
+  )
+
+  app.post<{ Params: { id: string; agentId: string } }>(
+    "/api/task-rooms/:id/worktrees/:agentId/merge",
+    async (request, reply) => {
+      if (!isSafeSegment(request.params.id) || !isSafeSegment(request.params.agentId)) {
+        return reply.code(400).send({ error: "Invalid task room or agent id" })
+      }
+      const worktree = findWorktree(worktrees, request.params.id, request.params.agentId)
+      if (!worktree) return reply.code(404).send({ error: "Worktree not found" })
+
+      const patchPath = worktrees.writePatch(request.params.id, request.params.agentId, worktree.path)
+      const requestEventId = createId("event")
+      const approval = approvals.request({
+        taskRoomId: request.params.id,
+        requestEventId,
+        riskLevel: "high",
+        title: `Merge worktree changes from ${request.params.agentId}`,
+        requestedAction: { action: "worktree.merge", agentId: request.params.agentId, path: worktree.path, patchPath }
+      })
+
+      const event: BaseEvent = {
+        id: requestEventId,
+        taskRoomId: request.params.id,
+        type: "approval.requested",
+        actorType: "system",
+        actorId: "worktree-manager",
+        timestamp: new Date().toISOString(),
+        visibility: "public",
+        payload: {
+          approvalId: approval.id,
+          riskLevel: approval.riskLevel,
+          title: approval.title,
+          requestedAction: approval.requestedAction
+        }
+      }
+      taskRooms.appendEvent(event)
+      sse.publish(event)
+      return { status: "approval_required", approval, event }
+    }
+  )
+
+  app.post<{ Params: { id: string; agentId: string } }>(
+    "/api/task-rooms/:id/worktrees/:agentId/discard",
+    async (request, reply) => {
+      if (!isSafeSegment(request.params.id) || !isSafeSegment(request.params.agentId)) {
+        return reply.code(400).send({ error: "Invalid task room or agent id" })
+      }
+      const worktree = findWorktree(worktrees, request.params.id, request.params.agentId)
+      if (!worktree) return reply.code(404).send({ error: "Worktree not found" })
+
+      worktrees.discard(worktree.path)
+      const event: BaseEvent = {
+        id: createId("event"),
+        taskRoomId: request.params.id,
+        type: "worktree.discarded",
+        actorType: "system",
+        actorId: "worktree-manager",
+        timestamp: new Date().toISOString(),
+        visibility: "public",
+        payload: { agentId: request.params.agentId, path: worktree.path }
+      }
+      taskRooms.appendEvent(event)
+      sse.publish(event)
+      return { ok: true, agentId: request.params.agentId }
+    }
+  )
+
   app.get<{ Params: { id: string } }>("/api/task-rooms/:id", async request => {
     return taskRooms.snapshot(request.params.id)
   })
@@ -232,6 +411,14 @@ export async function registerTaskRoomRoutes(
     sse.addClient(request.params.id, reply)
     reply.hijack()
   })
+}
+
+function findWorktree(worktrees: WorktreeManager, taskRoomId: string, agentId: string) {
+  return worktrees.list(taskRoomId).find(worktree => worktree.agentId === agentId)
+}
+
+function isSafeSegment(value: string): boolean {
+  return value.length > 0 && !value.includes("/") && !value.includes("\\") && value !== "." && value !== ".."
 }
 
 function hasDecisionOption(event: BaseEvent, optionId: string): boolean {

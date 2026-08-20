@@ -22,6 +22,9 @@ export type EventType =
   | "approval.resolved"
   | "worktree.created"
   | "worktree.diff_updated"
+  | "worktree.patch_created"
+  | "worktree.merged"
+  | "worktree.discarded"
   | "artifact.created"
   | "artifact.updated"
   | "error.raised"
@@ -70,8 +73,13 @@ const publicTimelineEvents: ReadonlySet<EventType> = new Set([
   "orchestrator.summary_created",
   "decision.requested",
   "decision.resolved",
+  "approval.requested",
+  "approval.resolved",
   "artifact.created",
   "artifact.updated",
+  "worktree.patch_created",
+  "worktree.merged",
+  "worktree.discarded",
   "error.raised"
 ])
 

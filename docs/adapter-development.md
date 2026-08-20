@@ -62,6 +62,18 @@ Phase 2 declares approval interception for Codex CLI and Claude Code as a capabi
 
 Lifecycle state is persisted into `agents` and `pty_sessions` via the task room event path. Runtime consumers should read current session state from `GET /api/task-rooms/:id/sessions` rather than reconstructing it from the full event stream.
 
+## Cloud API Bridge Adapter
+
+`harness-agent` is an experimental cloud API adapter. It does not talk to a PTY CLI directly; it launches a local Node bridge process (`harness-bridge.mjs`) that reads prompt lines from stdin, forwards them to an OpenAI-compatible HTTP chat endpoint, and writes the response wrapped in `<agent-message>`.
+
+Configuration comes from environment variables:
+
+- `HARNESS_API_URL` — required base URL (the bridge appends `/chat/completions` if not already present).
+- `HARNESS_API_KEY` — optional bearer token.
+- `HARNESS_MODEL` — optional model name.
+
+The bridge keeps a conversation history for the lifetime of the session, so follow-up input continues the same remote conversation.
+
 ## Structured Output Contract
 
 The shared prompt asks CLI agents to speak to the group chat with:

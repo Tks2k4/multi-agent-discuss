@@ -26,7 +26,8 @@ const initialState: TaskRoomState = {
   approvals: [],
   artifacts: [],
   terminalChunks: [],
-  diffSummaries: []
+  diffSummaries: [],
+  worktrees: []
 }
 
 class FakeEventSource {

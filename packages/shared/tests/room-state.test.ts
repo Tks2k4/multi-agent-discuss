@@ -91,6 +91,36 @@ describe("projectTaskRoomState", () => {
     ])
   })
 
+  it("projects worktree summaries from worktree lifecycle events", () => {
+    const state = projectTaskRoomState({
+      taskRoom,
+      sessions: [],
+      approvals: [],
+      events: [
+        event("event_1", "worktree.created", { agentId: "agent_a", path: "/tmp/wt/a", baseRef: "HEAD" }),
+        event("event_2", "worktree.diff_updated", {
+          agentId: "agent_a",
+          path: "/tmp/wt/a",
+          diffStat: { filesChanged: 3, insertions: 10, deletions: 2 }
+        }),
+        event("event_3", "worktree.patch_created", { agentId: "agent_a", path: "/tmp/wt/a", patchPath: "/tmp/wt/a.patch" }),
+        event("event_4", "worktree.merged", { agentId: "agent_a", path: "/tmp/wt/a" })
+      ]
+    })
+
+    expect(state.worktrees).toEqual([
+      {
+        agentId: "agent_a",
+        path: "/tmp/wt/a",
+        createdAt: "2026-06-20T00:00:01.000Z",
+        diffStat: { filesChanged: 3, insertions: 10, deletions: 2 },
+        diffUpdatedAt: "2026-06-20T00:00:02.000Z",
+        patchPath: "/tmp/wt/a.patch",
+        merged: true
+      }
+    ])
+  })
+
   it("marks decisions resolved and carries approvals, artifacts, and diff summaries", () => {
     const approval: Approval = {
       id: "approval_1",

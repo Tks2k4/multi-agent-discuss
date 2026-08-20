@@ -1,5 +1,7 @@
 import type { AgentAdapterDescriptor } from "@maw/shared/agents"
-import type { CreateTaskRoomRequest, TaskRoomSnapshot, TaskRoomState } from "@maw/shared/api"
+import type { CreateTaskRoomRequest, TaskRoomSnapshot, TaskRoomState, WorktreeDiffResponse } from "@maw/shared/api"
+import type { Approval } from "@maw/shared/approvals"
+import type { DiffStat } from "@maw/shared/room-state"
 import type { TaskRoom } from "@maw/shared/task-room"
 
 export type RoleCardDto = {
@@ -50,6 +52,20 @@ export type RuntimeActionResponse = {
   session?: RuntimeSessionDto
   events: Array<{ type: string; payload?: Record<string, unknown> }>
 }
+
+export type WorktreeInfoDto = {
+  taskRoomId: string
+  agentId: string
+  path: string
+}
+
+export type WorktreePatchResponse = {
+  agentId: string
+  path: string
+  patch: string
+}
+
+export type ApprovalResolveStatus = "approved" | "rejected" | "modified"
 
 export async function listTaskRooms(): Promise<TaskRoom[]> {
   const res = await fetch("/api/task-rooms")
@@ -135,3 +151,63 @@ export async function stopSession(taskRoomId: string, sessionId: string): Promis
   if (!res.ok) throw new Error(`Failed to stop session: ${res.status}`)
   return res.json() as Promise<RuntimeActionResponse>
 }
+
+export async function listWorktrees(taskRoomId: string): Promise<WorktreeInfoDto[]> {
+  const res = await fetch(`/api/task-rooms/${taskRoomId}/worktrees`)
+  if (!res.ok) throw new Error(`Failed to list worktrees: ${res.status}`)
+  return res.json() as Promise<WorktreeInfoDto[]>
+}
+
+export async function createWorktree(
+  taskRoomId: string,
+  agentId: string,
+  baseRef?: string
+): Promise<{ agentId: string; path: string }> {
+  const res = await fetch(`/api/task-rooms/${taskRoomId}/worktrees`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ agentId, baseRef })
+  })
+  if (!res.ok) throw new Error(`Failed to create worktree: ${res.status}`)
+  return res.json() as Promise<{ agentId: string; path: string }>
+}
+
+export async function scanWorktreeDiff(taskRoomId: string, agentId: string): Promise<WorktreeDiffResponse> {
+  const res = await fetch(`/api/task-rooms/${taskRoomId}/worktrees/${agentId}/diff`, { method: "POST" })
+  if (!res.ok) throw new Error(`Failed to scan worktree diff: ${res.status}`)
+  return res.json() as Promise<WorktreeDiffResponse>
+}
+
+export async function getWorktreePatch(taskRoomId: string, agentId: string): Promise<WorktreePatchResponse> {
+  const res = await fetch(`/api/task-rooms/${taskRoomId}/worktrees/${agentId}/diff`)
+  if (!res.ok) throw new Error(`Failed to get worktree patch: ${res.status}`)
+  return res.json() as Promise<WorktreePatchResponse>
+}
+
+export async function requestWorktreeMerge(taskRoomId: string, agentId: string): Promise<{ status: string; approval?: Approval }> {
+  const res = await fetch(`/api/task-rooms/${taskRoomId}/worktrees/${agentId}/merge`, { method: "POST" })
+  if (!res.ok) throw new Error(`Failed to request worktree merge: ${res.status}`)
+  return res.json() as Promise<{ status: string; approval?: Approval }>
+}
+
+export async function discardWorktree(taskRoomId: string, agentId: string): Promise<{ ok: boolean }> {
+  const res = await fetch(`/api/task-rooms/${taskRoomId}/worktrees/${agentId}/discard`, { method: "POST" })
+  if (!res.ok) throw new Error(`Failed to discard worktree: ${res.status}`)
+  return res.json() as Promise<{ ok: boolean }>
+}
+
+export async function resolveApproval(
+  taskRoomId: string,
+  approvalId: string,
+  status: ApprovalResolveStatus
+): Promise<{ approval: Approval; event: { type: string } }> {
+  const res = await fetch(`/api/task-rooms/${taskRoomId}/approvals/${approvalId}/resolve`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status })
+  })
+  if (!res.ok) throw new Error(`Failed to resolve approval: ${res.status}`)
+  return res.json() as Promise<{ approval: Approval; event: { type: string } }>
+}
+
+export type { DiffStat }

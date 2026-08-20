@@ -17,6 +17,7 @@ import { nodePtyFactory, type PtyFactory } from "./sessions/pty-process.js"
 import { SessionManager } from "./sessions/session-manager.js"
 import { TaskRoomService } from "./task-rooms/task-room-service.js"
 import { registerTaskRoomRoutes } from "./task-rooms/task-room-routes.js"
+import { WorktreeManager } from "./workspace/worktree-manager.js"
 
 export type BuildAppOptions = {
   dbPath?: string
@@ -46,9 +47,21 @@ export async function buildApp(options: BuildAppOptions = {}) {
   const templates = new TemplateRegistry(workspaceRoot)
   const agents = new AgentRegistry({ commandResolver: options.commandResolver })
   const sessions = new SessionManager(options.ptyFactory ?? nodePtyFactory)
+  const worktrees = new WorktreeManager(workspaceRoot)
 
-  await registerTaskRoomRoutes(app, taskRooms, sse, roles, templates, artifacts, approvals, agents, sessions)
-  await registerApprovalRoutes(app, approvals, taskRooms, sse)
+  await registerTaskRoomRoutes(
+    app,
+    taskRooms,
+    sse,
+    roles,
+    templates,
+    artifacts,
+    approvals,
+    agents,
+    sessions,
+    worktrees
+  )
+  await registerApprovalRoutes(app, approvals, taskRooms, sse, worktrees)
   app.addHook("onClose", async () => db.close())
 
   return app

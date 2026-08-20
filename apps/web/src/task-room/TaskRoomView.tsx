@@ -1,5 +1,5 @@
 import type { AgentAdapterDescriptor } from "@maw/shared/agents"
-import type { TaskRoomSnapshot } from "@maw/shared/api"
+import type { TaskRoomState } from "@maw/shared/api"
 import type { BaseEvent } from "@maw/shared/events"
 import { useEffect, useMemo, useState } from "react"
 import {
@@ -20,10 +20,12 @@ import { DiffReviewView, type DiffSummary } from "./DiffReviewView.js"
 import { MessageTimeline } from "./MessageTimeline.js"
 import { TerminalDrawer } from "./TerminalDrawer.js"
 
-export function TaskRoomView({ snapshot }: { snapshot: TaskRoomSnapshot }) {
+export function TaskRoomView({ snapshot }: { snapshot: TaskRoomState }) {
   const terminalChunks = getTerminalChunks(snapshot.events)
   const artifacts = getArtifacts(snapshot.events)
   const diffSummaries = getDiffSummaries(snapshot.events)
+  const worktrees = snapshot.worktrees ?? []
+  const approvals = snapshot.approvals ?? []
 
   return (
     <main className="task-room">
@@ -39,19 +41,19 @@ export function TaskRoomView({ snapshot }: { snapshot: TaskRoomSnapshot }) {
       <section className="chat-column">
         <MessageTimeline events={snapshot.events} />
         <TerminalDrawer chunks={terminalChunks} />
-        <DiffReviewView summaries={diffSummaries} />
+        <DiffReviewView taskRoomId={snapshot.taskRoom.id} summaries={diffSummaries} worktrees={worktrees} />
       </section>
       <aside className="side-column">
         <RuntimePanel snapshot={snapshot} />
         <DecisionPanel />
-        <ApprovalPanel />
+        <ApprovalPanel taskRoomId={snapshot.taskRoom.id} approvals={approvals} />
         <ArtifactPanel artifacts={artifacts} />
       </aside>
     </main>
   )
 }
 
-function RuntimePanel({ snapshot }: { snapshot: TaskRoomSnapshot }) {
+function RuntimePanel({ snapshot }: { snapshot: TaskRoomState }) {
   const [adapters, setAdapters] = useState<AgentAdapterDescriptor[]>([])
   const [roles, setRoles] = useState<RoleCardDto[]>([])
   const [sessions, setSessions] = useState<RuntimeSessionDto[]>([])
