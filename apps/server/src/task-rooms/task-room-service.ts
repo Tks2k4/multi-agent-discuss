@@ -255,6 +255,43 @@ export class TaskRoomService {
         agentId
       })
   }
+
+  recoverStaleSessions(): BaseEvent[] {
+    const rows = this.db
+      .prepare("SELECT id, task_room_id, agent_id FROM pty_sessions WHERE status = 'running'")
+      .all() as Array<{ id: string; task_room_id: string; agent_id: string | null }>
+
+    const timestamp = new Date().toISOString()
+    const events: BaseEvent[] = []
+
+    for (const row of rows) {
+      this.db
+        .prepare("UPDATE pty_sessions SET status = 'stopped', stopped_at = ? WHERE id = ?")
+        .run(timestamp, row.id)
+      if (row.agent_id) {
+        this.db.prepare("UPDATE agents SET status = 'stopped', updated_at = ? WHERE id = ?").run(timestamp, row.agent_id)
+      }
+
+      const event: BaseEvent = {
+        id: createId("event"),
+        taskRoomId: row.task_room_id,
+        type: "agent.stopped",
+        actorType: "system",
+        actorId: "recovery",
+        timestamp,
+        visibility: "public",
+        payload: {
+          agentId: row.agent_id ?? undefined,
+          sessionId: row.id,
+          reason: "crash"
+        }
+      }
+      this.events.append(event)
+      events.push(event)
+    }
+
+    return events
+  }
 }
 
 type TaskRoomRow = {

@@ -47,6 +47,11 @@ describe("task room routes", () => {
     expect(snapshot.statusCode).toBe(200)
     expect(snapshot.json().events[0].type).toBe("task.created")
 
+    const exported = await app.inject({ method: "GET", url: `/api/task-rooms/${room.id}/export` })
+    expect(exported.statusCode).toBe(200)
+    expect(exported.json().exportedAt).toEqual(expect.any(String))
+    expect(exported.json().events[0].type).toBe("task.created")
+
     const address = await app.listen({ host: "127.0.0.1", port: 0 })
     const controller = new AbortController()
     const response = await fetch(`${address}/events/task-rooms/${room.id}`, { signal: controller.signal })

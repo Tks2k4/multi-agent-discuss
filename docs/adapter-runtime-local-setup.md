@@ -20,7 +20,7 @@ curl http://127.0.0.1:3020/api/agents/adapters
 
 The response contains each adapter's `id`, `displayName`, `kind`, `maturity`, `availability`, `capabilities`, and optional `defaultCommand`.
 
-Codex CLI discovery checks for `codex.exe` and `codex`. Claude Code discovery checks for `claude.exe` and `claude`. Put the desired executable on `PATH` before starting the backend if you want it to appear as `installed`.
+Codex CLI discovery checks for `codex.exe` and `codex`. Claude Code discovery checks for `claude.exe` and `claude`. GLM CLI discovery checks for `glm.exe` and `glm`. Put the desired executable on `PATH` before starting the backend if you want it to appear as `installed`.
 
 The Generic PTY adapter is always `configured`, but it has no default command. Provide a command override when starting a session.
 

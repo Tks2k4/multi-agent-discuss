@@ -39,6 +39,10 @@ export async function buildApp(options: BuildAppOptions = {}) {
 
   const events = new EventStore(db)
   const taskRooms = new TaskRoomService(db, events)
+  const recovered = taskRooms.recoverStaleSessions()
+  if (recovered.length > 0) {
+    app.log.info({ recovered: recovered.length }, "recovered stale agent sessions after restart")
+  }
   const approvals = new ApprovalService(db)
   const sse = new SseBroker()
   const workspaceRoot = options.workspaceRoot ?? process.cwd()

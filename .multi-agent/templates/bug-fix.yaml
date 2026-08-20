@@ -1,0 +1,14 @@
+id: bug-fix
+name: Bug Fix
+description: Reproduce a bug, implement a minimal fix in an isolated worktree, and get reviewer sign-off.
+default_workspace_strategy: per-agent-worktree
+roles:
+  - role_id: orchestrator
+    required: true
+  - role_id: implementer
+    required: true
+  - role_id: reviewer
+    required: true
+  - role_id: summarizer
+    required: true
+phases: ["kickoff", "reproduce", "fix", "review", "user_decision", "final_report"]

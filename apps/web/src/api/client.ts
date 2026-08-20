@@ -1,6 +1,7 @@
 import type { AgentAdapterDescriptor } from "@maw/shared/agents"
 import type { CreateTaskRoomRequest, TaskRoomSnapshot, TaskRoomState, WorktreeDiffResponse } from "@maw/shared/api"
 import type { Approval } from "@maw/shared/approvals"
+import type { BaseEvent } from "@maw/shared/events"
 import type { DiffStat } from "@maw/shared/room-state"
 import type { TaskRoom } from "@maw/shared/task-room"
 
@@ -208,6 +209,14 @@ export async function resolveApproval(
   })
   if (!res.ok) throw new Error(`Failed to resolve approval: ${res.status}`)
   return res.json() as Promise<{ approval: Approval; event: { type: string } }>
+}
+
+export async function exportTaskRoom(
+  taskRoomId: string
+): Promise<{ exportedAt: string; taskRoom: TaskRoom; events: BaseEvent[] }> {
+  const res = await fetch(`/api/task-rooms/${taskRoomId}/export`)
+  if (!res.ok) throw new Error(`Failed to export task room: ${res.status}`)
+  return res.json() as Promise<{ exportedAt: string; taskRoom: TaskRoom; events: BaseEvent[] }>
 }
 
 export type { DiffStat }

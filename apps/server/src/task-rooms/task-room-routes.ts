@@ -397,6 +397,22 @@ export async function registerTaskRoomRoutes(
     }
   )
 
+  app.get<{ Params: { id: string } }>("/api/task-rooms/:id/export", async (request, reply) => {
+    try {
+      const snapshot = taskRooms.snapshot(request.params.id)
+      return {
+        exportedAt: new Date().toISOString(),
+        taskRoom: snapshot.taskRoom,
+        events: snapshot.events
+      }
+    } catch (error) {
+      if (error instanceof Error && error.message.startsWith("Task room not found:")) {
+        return reply.code(404).send({ error: "Task room not found" })
+      }
+      throw error
+    }
+  })
+
   app.get<{ Params: { id: string } }>("/api/task-rooms/:id", async request => {
     return taskRooms.snapshot(request.params.id)
   })

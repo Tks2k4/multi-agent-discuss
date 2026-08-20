@@ -3,25 +3,11 @@ import type { AgentAdapter } from "../sessions/adapters/agent-adapter.js"
 import { ClaudeCliAdapter } from "../sessions/adapters/claude-cli-adapter.js"
 import { CodexCliAdapter } from "../sessions/adapters/codex-cli-adapter.js"
 import { GenericPtyAdapter } from "../sessions/adapters/generic-pty-adapter.js"
+import { GlmCliAdapter } from "../sessions/adapters/glm-cli-adapter.js"
 import { HarnessCloudAdapter, isHarnessConfigured } from "../sessions/adapters/harness-cloud-adapter.js"
 import { nodeCommandResolver, type CommandResolver } from "./command-resolver.js"
 
 const plannedAdapters: AgentAdapterDescriptor[] = [
-  {
-    id: "glm-cli",
-    displayName: "GLM CLI",
-    kind: "pty-cli",
-    maturity: "planned",
-    availability: "planned",
-    capabilities: {
-      supportsInteractiveSession: false,
-      supportsResume: false,
-      supportsStructuredOutput: true,
-      supportsFileEditing: false,
-      supportsProjectWorkspace: true,
-      supportsApprovalInterception: false
-    }
-  },
   {
     id: "cursor-agent",
     displayName: "Cursor-style Agent",
@@ -52,6 +38,7 @@ export class AgentRegistry {
     this.register(new GenericPtyAdapter())
     this.register(new CodexCliAdapter())
     this.register(new ClaudeCliAdapter())
+    this.register(new GlmCliAdapter())
     this.register(new HarnessCloudAdapter())
   }
 
@@ -69,6 +56,7 @@ export class AgentRegistry {
     const runnableAdapters = [...this.adapters.values()].map(adapter => {
       if (adapter.id === "codex-cli") return this.withCliDiscovery(adapter, ["codex.exe", "codex"])
       if (adapter.id === "claude-cli") return this.withCliDiscovery(adapter, ["claude.exe", "claude"])
+      if (adapter.id === "glm-cli") return this.withCliDiscovery(adapter, ["glm.exe", "glm"])
       if (adapter.id === "harness-agent") {
         const configured = isHarnessConfigured()
         return {

@@ -39,8 +39,8 @@ Local-first by design: no accounts, no cloud, no telemetry. It runs on your mach
 | --- | --- | --- |
 | 🗣️ Task Rooms | ✅ shipped | Browser-based rooms with goal, members, timeline, decisions, approvals, artifacts |
 | 🤖 Persistent PTY agents | ✅ shipped | Long-lived agent sessions that survive UI refreshes, with status tracking and raw terminal logs |
-| 🧩 Agent-agnostic adapters | ✅ shipped | `generic-pty`, `codex-cli`, `claude-cli`, and experimental `harness-agent` cloud bridge; registry extensible via a documented interface |
-| 👥 Role cards & task templates | ✅ shipped | Human-readable YAML files — 6 roles, 4 templates, editable and versionable |
+| 🧩 Agent-agnostic adapters | ✅ shipped | `generic-pty`, `codex-cli`, `claude-cli`, experimental `glm-cli`, and experimental `harness-agent` cloud bridge; registry extensible via a documented interface |
+| 👥 Role cards & task templates | ✅ shipped | Human-readable YAML files — 6 roles, 5 templates, editable and versionable |
 | ⚙️ Orchestrator with decision gates | ✅ shipped | Rule-driven engine raises **blocking** decision requests before execution; pluggable strategy layer |
 | 🛡️ Risk-based approvals | ✅ shipped | Low/medium/high risk classification with approve / reject / modify resolution and full history |
 | 🌳 Worktree isolation & diff review | ✅ shipped | One git worktree per executing agent, diff-stat scanning, patch artifacts, approval-gated merge and discard flow |
@@ -117,7 +117,7 @@ output parsing, capabilities, and lifecycle.
 | `generic-pty` | Any terminal CLI | `pty-cli` | ✅ MVP | Configure any command; use for scripts, fake agents, or CLIs without a dedicated adapter |
 | `codex-cli` | Codex CLI | `pty-cli` | ✅ MVP | Auto-discovers `codex`/`codex.exe`; structured `<agent-message>` output |
 | `claude-cli` | Claude Code | `pty-cli` | ✅ MVP | Auto-discovers `claude`/`claude.exe`; structured `<agent-message>` output |
-| `glm-cli` | GLM CLI | `pty-cli` | 🗓️ Planned | Waiting on a stable local command and IO contract |
+| `glm-cli` | GLM CLI | `pty-cli` | 🟡 Experimental | Auto-discovers `glm`/`glm.exe`; same `<agent-message>` contract as Codex/Claude |
 | `cursor-agent` | Cursor-style agents | `editor-bridge` | 🗓️ Planned | Requires a local bridge contract |
 | `harness-agent` | Harness-style agents | `cloud-api` | 🟡 Experimental | OpenAI-compatible HTTP bridge configured via `HARNESS_API_URL` / `HARNESS_API_KEY` / `HARNESS_MODEL` |
 
@@ -154,7 +154,7 @@ speaking:
 ```
 
 Six roles ship out of the box — Orchestrator, Architect, Implementer, Reviewer, Researcher, Summarizer —
-plus four task templates: Architecture Design, Code Implementation, Code Review, and Research Discussion.
+plus five task templates: Architecture Design, Code Implementation, Code Review, Research Discussion, and Bug Fix.
 Because everything is YAML, you can version your team's roles like code.
 
 ---
@@ -229,8 +229,8 @@ Decision Panel · Approval Panel · Terminal Drawer · Artifact Panel · Diff Re
 - **✅ Phase 2 — Multi-agent & roles** · role/template registries, multiple agents per room, structured messages, turn assignment
 - **✅ Phase 3 — Decisions & approvals** · blocking decision gates, risk-based approvals, audit views
 - **✅ Phase 4 — Worktrees & diff review** · per-agent worktrees, diff scanning, patch artifacts, approval-gated merge/discard flows
-- **🟡 Phase 5 — Compatibility expansion** · `harness-agent` cloud API bridge is experimental; GLM CLI and editor bridges remain planned
-- **🗓️ Phase 6 — Hardening** · crash recovery, sandboxing, sample packs, contribution guide
+- **🟡 Phase 5 — Compatibility expansion** · `glm-cli` and `harness-agent` are experimental; editor bridges remain planned
+- **🔶 Phase 6 — Hardening** · crash recovery, sandboxing, sample packs, contribution guide *(in progress)*
 
 ---
 

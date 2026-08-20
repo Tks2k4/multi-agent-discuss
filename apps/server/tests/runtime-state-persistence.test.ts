@@ -124,4 +124,34 @@ describe("runtime state persistence", () => {
       stopped_at: "2026-06-20T00:00:03.000Z"
     })
   })
+
+  it("recovers stale running sessions as stopped after a restart", () => {
+    const { db, service } = createService()
+
+    service.appendEvent(
+      event("agent.started", "2026-06-20T00:00:00.000Z", {
+        agentId: "agent_1",
+        sessionId: "pty_1",
+        adapterId: "generic-pty",
+        roleId: "implementer",
+        displayName: "Implementer",
+        command: "fake-agent",
+        args: [],
+        cwd: "E:\\repo"
+      })
+    )
+
+    const recovered = service.recoverStaleSessions()
+
+    expect(recovered).toHaveLength(1)
+    expect(recovered[0]?.type).toBe("agent.stopped")
+    expect(recovered[0]?.payload).toMatchObject({ agentId: "agent_1", sessionId: "pty_1", reason: "crash" })
+    expect(db.prepare("SELECT status, stopped_at FROM pty_sessions WHERE id = ?").get("pty_1")).toMatchObject({
+      status: "stopped",
+      stopped_at: expect.any(String)
+    })
+    expect(db.prepare("SELECT status FROM agents WHERE id = ?").get("agent_1")).toEqual({
+      status: "stopped"
+    })
+  })
 })

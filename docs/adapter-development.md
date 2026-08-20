@@ -50,7 +50,7 @@ Phase 2 declares approval interception for Codex CLI and Claude Code as a capabi
 
 ## Current PTY CLI Behavior
 
-`generic-pty`, `codex-cli`, and `claude-cli` are PTY-based. They share these runtime semantics:
+`generic-pty`, `codex-cli`, `claude-cli`, and `glm-cli` are PTY-based. They share these runtime semantics:
 
 1. The task room calls `POST /api/task-rooms/:id/agents/start` with an `adapterId`, optional `roleId`, optional `command`, optional `args`, and optional `cwd` or `worktreePath`.
 2. The server resolves the adapter and command. Generic PTY requires an explicit command; Codex and Claude use discovered defaults when available.

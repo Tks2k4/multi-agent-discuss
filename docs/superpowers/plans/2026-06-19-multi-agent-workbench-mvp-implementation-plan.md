@@ -3012,7 +3012,7 @@ Create `docs/agent-compatibility-matrix.md`:
 | Generic PTY CLI | pty-cli | Yes | Yes | Depends on command | Prompt-based | No | mvp |
 | Codex CLI | pty-cli | Yes | Yes | Yes | Prompt-based | Experimental | mvp |
 | Claude Code | pty-cli | Yes | Yes | Yes | Prompt-based | Experimental | planned |
-| GLM CLI | pty-cli | Unknown | Yes | Unknown | Prompt-based | No | planned |
+| GLM CLI | pty-cli | Yes | Yes | Yes | Prompt-based | No | experimental |
 | Cursor-style Agent | editor-bridge | No | Yes | Yes | Bridge-dependent | Bridge-dependent | planned |
 | Harness-style Agent | cloud-api | Yes (local bridge) | Remote | Remote | Prompt-based | API-dependent | experimental |
 ```

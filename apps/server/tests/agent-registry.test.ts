@@ -9,8 +9,8 @@ describe("AgentRegistry", () => {
       "generic-pty",
       "codex-cli",
       "claude-cli",
-      "harness-agent",
       "glm-cli",
+      "harness-agent",
       "cursor-agent"
     ])
     expect(adapters.find(adapter => adapter.id === "generic-pty")).toMatchObject({
@@ -36,6 +36,12 @@ describe("AgentRegistry", () => {
       displayName: "Claude Code",
       availability: "unsupported"
     })
+    expect(adapters.find(adapter => adapter.id === "glm-cli")).toMatchObject({
+      displayName: "GLM CLI",
+      kind: "pty-cli",
+      maturity: "experimental",
+      availability: "unsupported"
+    })
     expect(adapters.find(adapter => adapter.id === "harness-agent")).toMatchObject({
       kind: "cloud-api",
       maturity: "experimental",
@@ -56,6 +62,7 @@ describe("AgentRegistry", () => {
         const candidate = candidates[0]
         if (candidate === "codex.exe") return { command: "C:\\Tools\\codex.exe", args: [] }
         if (candidate === "claude.exe") return { command: "C:\\Tools\\claude.exe", args: [] }
+        if (candidate === "glm.exe") return { command: "C:\\Tools\\glm.exe", args: [] }
         return undefined
       }
     })
@@ -69,6 +76,10 @@ describe("AgentRegistry", () => {
     expect(adapters.find(adapter => adapter.id === "claude-cli")).toMatchObject({
       availability: "installed",
       defaultCommand: { command: "C:\\Tools\\claude.exe", args: [] }
+    })
+    expect(adapters.find(adapter => adapter.id === "glm-cli")).toMatchObject({
+      availability: "installed",
+      defaultCommand: { command: "C:\\Tools\\glm.exe", args: [] }
     })
   })
 })
