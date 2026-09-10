@@ -35,6 +35,9 @@ describe("create task flow", () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
       const method = init?.method ?? "GET"
+      if (url === "/api/auth/status") {
+        return { ok: true, json: async () => ({ authenticated: true }) }
+      }
       if (url === "/api/task-rooms" && method === "GET") {
         return { ok: true, json: async () => [] }
       }

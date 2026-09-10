@@ -78,6 +78,7 @@ function stubApi() {
     "fetch",
     vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input)
+      if (url === "/api/auth/status") return json({ authenticated: true })
       if (url === "/api/task-rooms") return json([room])
       if (url === `/api/task-rooms/${room.id}/state`) return json(initialState)
       return json([])

@@ -54,6 +54,7 @@ describe("open task room flow", () => {
   it("opens an existing task room from the list and loads its projected state", async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input)
+      if (url === "/api/auth/status") return json({ authenticated: true })
       if (url === "/api/task-rooms") return json([room])
       if (url === `/api/task-rooms/${room.id}/state`) return json(roomState)
       return json([])
