@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process"
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdtempSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, describe, expect, it } from "vitest"
@@ -16,6 +16,10 @@ function tempDir(prefix: string): string {
 
 function git(args: string[], cwd: string): string {
   return execFileSync("git", args, { cwd, encoding: "utf8" })
+}
+
+function normalizeLineEndings(value: string): string {
+  return value.replace(/\r\n/g, "\n")
 }
 
 afterEach(async () => {
@@ -83,12 +87,17 @@ describe("worktree routes", () => {
     })
     expect(resolved.statusCode).toBe(200)
 
-    expect(readFileSync(join(workspace, "file.txt"), "utf8")).toBe("one\ntwo\n")
+    expect(normalizeLineEndings(readFileSync(join(workspace, "file.txt"), "utf8"))).toBe("one\ntwo\n")
+
+    // The merge flow cleans the worktree up once the patch is applied.
+    expect(existsSync(worktreePath)).toBe(false)
+    expect(resolved.json().approval.status).toBe("approved")
 
     const state = await app.inject({ method: "GET", url: `/api/task-rooms/${room.id}/state` })
     expect(state.statusCode).toBe(200)
     const body = state.json()
     expect(body.worktrees[0]).toMatchObject({ agentId: "agent_1", merged: true })
     expect(body.events.some((event: { type: string }) => event.type === "worktree.merged")).toBe(true)
+    expect(body.events.some((event: { type: string }) => event.type === "error.raised")).toBe(false)
   })
 })

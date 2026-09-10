@@ -16,21 +16,6 @@ CREATE TABLE IF NOT EXISTS events (
 CREATE INDEX IF NOT EXISTS idx_events_task_room_sequence
 ON events(task_room_id, sequence);
 
-CREATE TABLE IF NOT EXISTS messages (
-  id TEXT PRIMARY KEY,
-  task_room_id TEXT NOT NULL,
-  event_id TEXT NOT NULL,
-  sender_type TEXT NOT NULL,
-  sender_id TEXT NOT NULL,
-  role_id TEXT,
-  intent TEXT,
-  content_markdown TEXT NOT NULL,
-  created_at TEXT NOT NULL
-);
-
-CREATE INDEX IF NOT EXISTS idx_messages_task_room_created
-ON messages(task_room_id, created_at);
-
 CREATE TABLE IF NOT EXISTS task_rooms (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL,

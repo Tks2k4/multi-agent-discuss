@@ -36,11 +36,12 @@ describe("agent adapter routes", () => {
     const adapters = response.json()
     expect(adapters.map((adapter: { id: string }) => adapter.id)).toEqual([
       "generic-pty",
+      "cli-once",
       "codex-cli",
       "claude-cli",
       "glm-cli",
-      "cursor-agent",
-      "harness-agent"
+      "harness-agent",
+      "cursor-agent"
     ])
     expect(adapters.find((adapter: { id: string }) => adapter.id === "codex-cli")).toMatchObject({
       displayName: "Codex CLI",
@@ -54,8 +55,8 @@ describe("agent adapter routes", () => {
       defaultCommand: { command: "C:\\Tools\\claude.exe", args: [] }
     })
     expect(adapters.find((adapter: { id: string }) => adapter.id === "glm-cli")).toMatchObject({
-      maturity: "planned",
-      availability: "planned"
+      maturity: "experimental",
+      availability: "unsupported"
     })
   })
 })

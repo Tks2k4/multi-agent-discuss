@@ -108,6 +108,9 @@ export function DiffReviewView({ taskRoomId, summaries = [], worktrees = [] }: D
                       ? `${worktree.diffStat.filesChanged} files changed, +${worktree.diffStat.insertions}/-${worktree.diffStat.deletions}`
                       : "No diff scanned yet."}
                   </p>
+                  {worktree.merged || worktree.discarded ? (
+                    <p className="worktree-diff">{worktree.merged ? "Merged and cleaned up." : "Discarded."}</p>
+                  ) : (
                   <div className="worktree-actions">
                     <button
                       className="secondary-button"
@@ -142,6 +145,7 @@ export function DiffReviewView({ taskRoomId, summaries = [], worktrees = [] }: D
                       {worktree.discarded ? "Discarded" : "Discard"}
                     </button>
                   </div>
+                  )}
                 </div>
               ))}
             </div>

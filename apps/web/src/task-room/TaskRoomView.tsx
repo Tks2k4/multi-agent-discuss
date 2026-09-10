@@ -60,7 +60,7 @@ export function TaskRoomView({ snapshot }: { snapshot: TaskRoomState }) {
       </section>
       <aside className="side-column">
         <RuntimePanel snapshot={snapshot} />
-        <DecisionPanel />
+        <DecisionPanel taskRoomId={snapshot.taskRoom.id} decisions={snapshot.decisions} />
         <ApprovalPanel taskRoomId={snapshot.taskRoom.id} approvals={approvals} />
         <ArtifactPanel artifacts={artifacts} />
       </aside>

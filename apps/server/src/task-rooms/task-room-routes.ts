@@ -3,6 +3,7 @@ import type { ActorType, BaseEvent } from "@maw/shared/events"
 import { createId } from "@maw/shared/ids"
 import { projectTaskRoomState } from "@maw/shared/room-state"
 import type { FastifyInstance } from "fastify"
+import type { OrchestratorEngine } from "../orchestrator/orchestrator-engine.js"
 import type { ApprovalService } from "../approvals/approval-service.js"
 import type { ArtifactService } from "../artifacts/artifact-service.js"
 import { renderTaskReport } from "../artifacts/report-renderer.js"
@@ -46,7 +47,8 @@ export async function registerTaskRoomRoutes(
   approvals: ApprovalService,
   agents: AgentRegistry,
   sessions: SessionManager,
-  worktrees: WorktreeManager
+  worktrees: WorktreeManager,
+  orchestrator: OrchestratorEngine
 ): Promise<void> {
   app.get("/api/agents/adapters", async () => agents.list())
   app.get("/api/roles", async () => roles.list())
@@ -78,6 +80,27 @@ export async function registerTaskRoomRoutes(
       throw error
     }
   })
+
+  app.post<{ Params: { id: string }; Body: { reason?: string } }>(
+    "/api/task-rooms/:id/decisions/request",
+    async (request, reply) => {
+      let snapshot
+      try {
+        snapshot = taskRooms.snapshot(request.params.id)
+      } catch (error) {
+        if (error instanceof Error && error.message.startsWith("Task room not found:")) {
+          return reply.code(404).send({ error: "Task room not found" })
+        }
+        throw error
+      }
+
+      const reason = request.body?.reason?.trim() || "Start execution phase"
+      const event = orchestrator.requestExecutionDecision({ taskRoomId: snapshot.taskRoom.id, reason })
+      taskRooms.appendEvent(event)
+      sse.publish(event)
+      return { event }
+    }
+  )
 
   app.post<{ Params: { id: string; eventId: string }; Body: DecisionResolveBody }>(
     "/api/task-rooms/:id/decisions/:eventId/resolve",
@@ -142,8 +165,12 @@ export async function registerTaskRoomRoutes(
   app.post<{ Params: { id: string }; Body: StartAgentBody }>(
     "/api/task-rooms/:id/agents/start",
     async (request, reply) => {
+      if (!agents.has(request.body.adapterId)) {
+        return reply.code(400).send({ error: `Agent adapter not found: ${request.body.adapterId}` })
+      }
       const adapter = agents.get(request.body.adapterId)
-      const room = taskRooms.snapshot(request.params.id).taskRoom
+      const room = findTaskRoom(taskRooms, request.params.id)
+      if (!room) return reply.code(404).send({ error: "Task room not found" })
       const role = request.body.roleId ? roles.list().find(candidate => candidate.id === request.body.roleId) : undefined
       if (request.body.roleId && !role) return reply.code(400).send({ error: `Role not found: ${request.body.roleId}` })
 
@@ -247,9 +274,11 @@ export async function registerTaskRoomRoutes(
     }
   )
 
-  app.post<{ Params: { id: string } }>("/api/task-rooms/:id/report", async request => {
+  app.post<{ Params: { id: string } }>("/api/task-rooms/:id/report", async (request, reply) => {
+    const room = findTaskRoom(taskRooms, request.params.id)
+    if (!room) return reply.code(404).send({ error: "Task room not found" })
     const snapshot = taskRooms.snapshot(request.params.id)
-    const markdown = renderTaskReport(snapshot.taskRoom, snapshot.events)
+    const markdown = renderTaskReport(room, snapshot.events)
     const path = artifacts.writeReport(request.params.id, markdown)
     return { path }
   })
@@ -447,8 +476,15 @@ export async function registerTaskRoomRoutes(
     }
   })
 
-  app.get<{ Params: { id: string } }>("/api/task-rooms/:id", async request => {
-    return taskRooms.snapshot(request.params.id)
+  app.get<{ Params: { id: string } }>("/api/task-rooms/:id", async (request, reply) => {
+    try {
+      return taskRooms.snapshot(request.params.id)
+    } catch (error) {
+      if (error instanceof Error && error.message.startsWith("Task room not found:")) {
+        return reply.code(404).send({ error: "Task room not found" })
+      }
+      throw error
+    }
   })
 
   app.get<{ Params: { id: string } }>("/events/task-rooms/:id", async (request, reply) => {
@@ -465,6 +501,15 @@ export async function registerTaskRoomRoutes(
 
 function findWorktree(worktrees: WorktreeManager, taskRoomId: string, agentId: string) {
   return worktrees.list(taskRoomId).find(worktree => worktree.agentId === agentId)
+}
+
+function findTaskRoom(taskRooms: TaskRoomService, taskRoomId: string) {
+  try {
+    return taskRooms.snapshot(taskRoomId).taskRoom
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("Task room not found:")) return undefined
+    throw error
+  }
 }
 
 function isSafeSegment(value: string): boolean {

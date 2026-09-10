@@ -17,6 +17,10 @@ function git(args: string[], cwd: string): string {
   return execFileSync("git", args, { cwd, encoding: "utf8" })
 }
 
+function normalizeLineEndings(value: string): string {
+  return value.replace(/\r\n/g, "\n")
+}
+
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true })
 })
@@ -56,7 +60,7 @@ describe("WorktreeManager", () => {
     expect(existsSync(patchPath)).toBe(true)
 
     manager.merge(worktreePath, patchPath)
-    expect(readFileSync(join(workspace, "file.txt"), "utf8")).toBe("one\ntwo\n")
+    expect(normalizeLineEndings(readFileSync(join(workspace, "file.txt"), "utf8"))).toBe("one\ntwo\n")
   })
 
   it("tracks the base commit so committed worktree changes are included in diff and merge", () => {
@@ -81,7 +85,7 @@ describe("WorktreeManager", () => {
 
     const patchPath = manager.writePatch("task_1", "agent_1", worktreePath)
     manager.merge(worktreePath, patchPath)
-    expect(readFileSync(join(workspace, "file.txt"), "utf8")).toBe("one\ncommitted\n")
+    expect(normalizeLineEndings(readFileSync(join(workspace, "file.txt"), "utf8"))).toBe("one\ncommitted\n")
   })
 
   it("lists created worktrees by task room", () => {

@@ -103,6 +103,28 @@ function resolveApproval(
         }
         taskRooms.appendEvent(mergedEvent)
         sse.publish(mergedEvent)
+        try {
+          worktrees.remove(path)
+        } catch (cleanupError) {
+          const cleanupEvent: BaseEvent = {
+            id: createId("event"),
+            taskRoomId: approval.taskRoomId,
+            type: "error.raised",
+            actorType: "system",
+            actorId: "worktree-manager",
+            timestamp: new Date().toISOString(),
+            causationId: approval.id,
+            visibility: "public",
+            payload: {
+              message: cleanupError instanceof Error ? cleanupError.message : String(cleanupError),
+              action: "worktree.cleanup",
+              agentId,
+              path
+            }
+          }
+          taskRooms.appendEvent(cleanupEvent)
+          sse.publish(cleanupEvent)
+        }
       } catch (error) {
         const errorEvent: BaseEvent = {
           id: createId("event"),

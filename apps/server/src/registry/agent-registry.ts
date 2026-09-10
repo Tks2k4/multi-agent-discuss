@@ -9,8 +9,6 @@ import { GlmCliAdapter } from "../sessions/adapters/glm-cli-adapter.js"
 import { HarnessCloudAdapter, isHarnessConfigured } from "../sessions/adapters/harness-cloud-adapter.js"
 import { nodeCommandResolver, type CommandResolver } from "./command-resolver.js"
 
-const plannedAdapters: AgentAdapterDescriptor[] = []
-
 export type AgentRegistryOptions = {
   commandResolver?: CommandResolver
 }
@@ -32,6 +30,11 @@ export class AgentRegistry {
 
   register(adapter: AgentAdapter): void {
     this.adapters.set(adapter.id, adapter)
+  }
+
+  /** Registry lookup without CLI discovery probing (cheap, side-effect free). */
+  has(id: string): boolean {
+    return this.adapters.has(id)
   }
 
   get(id: string): AgentAdapter {
@@ -63,7 +66,7 @@ export class AgentRegistry {
       }
       return adapter
     })
-    return [...runnableAdapters, ...plannedAdapters]
+    return runnableAdapters
   }
 
   private withCliDiscovery(descriptor: AgentAdapterDescriptor, candidates: string[]): AgentAdapterDescriptor {
