@@ -1,0 +1,17 @@
+# Normalize line endings for all text files (LF in the repo, platform-native on checkout)
+* text=auto eol=lf
+
+# Windows scripting files stay CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary formats
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.db binary
+*.sqlite binary

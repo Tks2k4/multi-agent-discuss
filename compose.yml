@@ -1,0 +1,27 @@
+# Multi-Agent Workbench — containerized run against a mounted git repo.
+#
+# The workbench runs agents inside isolated git worktrees, so the container
+# must see a real git repository at MAW_WORKSPACE_ROOT. Mount your project
+# (the repo you want agents to work on) at /workspace.
+#
+# Known limitation: worktree paths are recorded inside the container
+# (e.g. /workspace/.multi-agent/worktrees/...) — run git operations on those
+# worktrees from inside the container, not from the host, to avoid stale
+# absolute paths in .git/worktrees.
+services:
+  workbench:
+    build: .
+    ports:
+      - "3020:3020"
+    environment:
+      NODE_ENV: production
+      MAW_WORKSPACE_ROOT: /workspace
+      MAW_WEB_DIST: /app/apps/web/dist
+      # MAW_TOKEN: set a fixed token instead of the auto-generated one
+      # MAW_ALLOWED_HOSTS: 127.0.0.1,localhost,::1
+    volumes:
+      - ./:/workspace
+      - workbench-data:/workspace/.multi-agent/data
+
+volumes:
+  workbench-data:

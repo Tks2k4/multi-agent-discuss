@@ -20,3 +20,10 @@ apps/web/vite.config.d.ts
 .multi-agent/logs/
 .multi-agent/tasks/
 .multi-agent/worktrees/
+# Only roles/templates/config.yaml under .multi-agent are tracked
+.multi-agent/*
+!.multi-agent/config.yaml
+!.multi-agent/roles/
+!.multi-agent/templates/
+# Defensive: never track runtime data created by a mis-rooted cwd
+apps/server/.multi-agent/

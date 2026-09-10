@@ -2,7 +2,7 @@
 
 **A local-first control room for orchestrating multiple coding agents as one disciplined team.**
 
-[![Status](https://img.shields.io/badge/status-MVP%20%E2%80%94%20phases%201%E2%80%934%20shipped-yellow)](https://github.com/sjc88661/multi-agent-discuss)
+[![Status](https://img.shields.io/badge/status-MVP%20%2B%20hardening-green)](https://github.com/sjc88661/multi-agent-discuss)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6)](https://www.typescriptlang.org/)
 [![Fastify](https://img.shields.io/badge/Fastify-5.x-000000)](https://fastify.dev/)
 [![React](https://img.shields.io/badge/React-18-61DAFB)](https://react.dev/)
@@ -41,9 +41,9 @@ Local-first by design: no accounts, no cloud, no telemetry. It runs on your mach
 | 🤖 Persistent PTY agents | ✅ shipped | Long-lived agent sessions that survive UI refreshes, with status tracking and raw terminal logs |
 | 🧩 Agent-agnostic adapters | ✅ shipped | `generic-pty`, `cli-once`, `codex-cli`, `claude-cli`, experimental `glm-cli`, `harness-agent` cloud bridge, and `cursor-agent` editor bridge; registry extensible via a documented interface |
 | 👥 Role cards & task templates | ✅ shipped | Human-readable YAML files — 6 roles, 5 templates, editable and versionable |
-| ⚙️ Orchestrator with decision gates | ✅ shipped | Rule-driven engine raises **blocking** decision requests before execution; pluggable strategy layer |
+| ⚙️ Orchestrator with decision gates | ✅ shipped | Rule-driven engine raises **blocking** decision requests; request and resolve them from the Decisions panel or the API |
 | 🛡️ Risk-based approvals | ✅ shipped | Low/medium/high risk classification with approve / reject / modify resolution and full history; experimental CLI approval-prompt interception |
-| 🌳 Worktree isolation & diff review | ✅ shipped | One git worktree per executing agent, diff-stat scanning, patch artifacts, approval-gated merge and discard flow |
+| 🌳 Worktree isolation & diff review | ✅ shipped | One git worktree per executing agent, diff-stat scanning, patch artifacts, approval-gated merge and discard flow; merged worktrees are cleaned up automatically |
 | 📦 Durable artifacts | ✅ shipped | Markdown task reports, decision logs, patches — written as readable files, not just database rows |
 | ⚡ Real-time updates | ✅ shipped | SSE event streaming from the backend to every open room |
 | 🔍 Event sourcing | ✅ shipped | 23 event types, projected into timeline, decisions, terminals, artifacts, and diff views |
@@ -196,6 +196,72 @@ npm run typecheck  # tsc project references across server, web, shared
 npm run build      # production build of all workspaces
 ```
 
+### Production mode (single port)
+
+The backend serves the built web app itself on **one port** — no separate static server needed:
+
+```bash
+npm run build
+npm start          # or: ./scripts/start.sh  (Windows: .\scripts\start.ps1)
+```
+
+Open the URL printed by the server (it includes the access token), or paste the token into
+the sign-in screen. Docker is also supported: `docker compose up --build` (see
+[Deployment](#deployment)).
+
+---
+
+## Security Model
+
+The API runs agents that execute arbitrary commands on your machine, so it is locked down by
+default:
+
+- **Random access token** — a token is generated on first start and persisted under
+  `.multi-agent/data/server-token` (gitignored, 0600). Every `/api` and `/events` request must
+  present it via `Authorization: Bearer <token>` or the `maw_token` HttpOnly cookie. The
+  terminal prints a ready-to-open `http://127.0.0.1:3020/?token=...` URL. Override with
+  `MAW_TOKEN`.
+- **Same-origin serving** — in production the web app is served from the same origin as the
+  API, so no cross-origin access is needed at all. CORS is only enabled in development for
+  `http://127.0.0.1:5173` (the Vite dev server); override with `MAW_CORS_ORIGINS`.
+- **Host allowlist** — requests with a `Host` header other than `127.0.0.1`, `localhost`, or
+  `::1` are rejected (403), blocking DNS-rebinding attacks. Extend with `MAW_ALLOWED_HOSTS`.
+- **Loopback binding** — the server listens on `127.0.0.1:3020` only. Change the port with
+  `MAW_PORT`.
+
+Other environment variables: `MAW_WORKSPACE_ROOT` (workspace/project root, defaults to the
+directory you launch the command from), `MAW_WEB_DIST` (built web app directory).
+
+> Dependency notes: the shipped runtime tree (`npm audit --omit=dev`) is clean. The only
+> remaining `npm audit` findings are in the **dev toolchain** (Vite/esbuild dev server
+> advisory, GHSA-67mh-4wv8-2f99) — they never ship and only affect the local dev server.
+> Fixing them requires the breaking Vite 8 upgrade, which is tracked separately.
+
+> Approval interception is still not a complete sandbox — isolation, audit logs, and visible
+> terminal output remain the safeguards for agent actions themselves.
+
+---
+
+## Deployment
+
+### Local (recommended)
+
+```bash
+npm run build
+npm start
+# Open the token URL printed in the terminal
+```
+
+### Docker
+
+```bash
+docker compose up --build
+```
+
+The compose file mounts your git repository at `/workspace` and keeps runtime data in a named
+volume. Note that git worktrees created inside the container record container-absolute paths —
+run git operations from inside the container when using them.
+
 ---
 
 ## Repository Layout
@@ -231,7 +297,8 @@ Decision Panel · Approval Panel · Terminal Drawer · Artifact Panel · Diff Re
 - **✅ Phase 3 — Decisions & approvals** · blocking decision gates, risk-based approvals, audit views
 - **✅ Phase 4 — Worktrees & diff review** · per-agent worktrees, diff scanning, patch artifacts, approval-gated merge/discard flows
 - **🟡 Phase 5 — Compatibility expansion** · `cli-once`, `glm-cli`, `harness-agent`, and `cursor-agent` editor bridge are experimental
-- **🔶 Phase 6 — Hardening** · crash recovery, sandboxing, sample packs, contribution guide *(in progress)*
+- **✅ Phase 6 — Hardening (core)** · token auth, Host allowlist, same-origin serving, crash recovery, worktree auto-cleanup after merge
+- **🔶 Phase 6 — Hardening (remaining)** · full command sandboxing, sample packs *(in progress)*
 
 ---
 
